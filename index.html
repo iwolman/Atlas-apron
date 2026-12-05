@@ -3,146 +3,306 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlas & Apron — Global Culinary Discovery</title>
+  <title>Atlas & Apron — Spin the Culinary Globe!</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Fredoka:wght@400;500;600;700&family=Rubik+Bubbles&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            parchment: '#FAF6F0',
-            cream: '#F3ECE1',
-            sand: '#E6DCCD',
-            terracotta: '#C24D2C',
-            terracottaDark: '#9E3A1E',
-            saffron: '#D9822B',
-            olive: '#4A5D4E',
-            charcoal: '#231F20',
-            muted: '#665E57',
+            banana: '#FFF6D6',     // Banana Pudding — page canvas
+            fluff: '#FFFFFF',      // Marshmallow Fluff — cards
+            bubblegum: '#FFE3EC',  // Bubblegum Frosting — ingredient inset
+            soda: '#D8F8FF',       // Fizzy Soda — chef tips inset
+            ink: '#1E1633',        // Grape Jelly Ink — outlines & text
+            ketchup: '#FF4D6D',    // Hot Dog Ketchup — new-country CTA
+            slushie: '#3A86FF',    // Blue Raspberry Slushie — same-country CTA
+            nacho: '#FFBE0B',      // Nacho Cheese
+            lime: '#8AC926',       // Pickled Lime
+            taffy: '#9B5DE5',      // Grape Taffy
           },
           fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            display: ['Chewy', '"Comic Sans MS"', 'cursive'],
+            bubble: ['"Rubik Bubbles"', 'Chewy', 'cursive'],
+            sans: ['Fredoka', '"Comic Neue"', 'system-ui', 'sans-serif'],
+            mono: ['"Space Mono"', 'ui-monospace', 'monospace'],
           }
         }
       }
     }
   </script>
   <style>
+    /* =====================================================================
+       ATLAS & APRON DESIGN LANGUAGE — "Saturday Morning Test Kitchen"
+       90s cartoons · sticker vending machines · jelly physics · a TV chef
+       spinning a giant globe blindfolded.
+       ===================================================================== */
+    :root {
+      --banana: #FFF6D6; --fluff: #FFFFFF; --bubblegum: #FFE3EC; --soda: #D8F8FF;
+      --ink: #1E1633; --ketchup: #FF4D6D; --slushie: #3A86FF;
+      --nacho: #FFBE0B; --lime: #8AC926; --taffy: #9B5DE5;
+      --wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      --wobble-alt: 15px 225px 15px 255px / 255px 15px 225px 15px;
+      --boing: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --outline: 3px solid var(--ink);
+      --drop: 5px 5px 0 var(--ink);
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    html { scroll-padding-top: 96px; }
     body {
-      background-color: #FAF6F0;
-      color: #231F20;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--banana);
+      /* Picnic-table polka dots */
+      background-image:
+        radial-gradient(circle, rgba(255, 190, 11, 0.28) 3.5px, transparent 4px),
+        radial-gradient(circle, rgba(255, 77, 109, 0.14) 3.5px, transparent 4px);
+      background-size: 36px 36px, 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: var(--ink);
+      font-family: 'Fredoka', 'Comic Neue', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: clip;
     }
-    .font-editorial {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+    .font-display { font-family: 'Chewy', 'Comic Sans MS', cursive; letter-spacing: 0.01em; }
+    .font-bubble { font-family: 'Rubik Bubbles', 'Chewy', cursive; }
+    .stamp {
+      font-family: 'Space Mono', ui-monospace, monospace;
+      text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;
     }
-    @keyframes compassSpin {
+
+    /* ---------- Core shapes: hand-drawn wobbly cartoon outlines ---------- */
+    .toon { border: var(--outline); box-shadow: var(--drop); }
+    .wobbly { border-radius: var(--wobble); }
+    .wobbly-alt { border-radius: var(--wobble-alt); }
+    .tilt-l { transform: rotate(-4deg); }
+    .tilt-r { transform: rotate(3deg); }
+    .tilt-ls { transform: rotate(-2deg); }
+    .tilt-rs { transform: rotate(1.5deg); }
+
+    /* ---------- Squiggly SVG underline for headings ---------- */
+    .squiggle { position: relative; display: inline-block; padding-bottom: 10px; }
+    .squiggle::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' fill='none' stroke='%23FF4D6D' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / 24px 10px;
+    }
+    .squiggle.sq-blue::after { filter: hue-rotate(160deg) saturate(1.4); }
+    .squiggle.sq-lime::after { filter: hue-rotate(95deg) saturate(1.3); }
+
+    /* ---------- Buttons: chunky, outlined, squishy ---------- */
+    .toon-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+      border: var(--outline); box-shadow: var(--drop); border-radius: var(--wobble);
+      font-family: 'Chewy', cursive; letter-spacing: 0.02em;
+      transition: box-shadow 0.12s, translate 0.12s, background-color 0.15s;
+      cursor: pointer; min-height: 44px;
+    }
+    .toon-btn:hover { translate: -1px -2px; box-shadow: 7px 7px 0 var(--ink); }
+    .toon-btn:active { translate: 3px 3px; box-shadow: 1px 1px 0 var(--ink); }
+    .toon-btn:disabled { cursor: wait; filter: saturate(0.6); }
+    .toon-btn:focus-visible, .pill:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px dashed var(--taffy); outline-offset: 4px;
+    }
+    .btn-ketchup { background: var(--ketchup); color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+    .btn-slushie { background: var(--slushie); color: #fff; text-shadow: 2px 2px 0 var(--ink); border-radius: var(--wobble-alt); }
+    .btn-fluff { background: var(--fluff); color: var(--ink); }
+    .btn-nacho { background: var(--nacho); color: var(--ink); }
+
+    /* Region filter "sticker" pills */
+    .pill {
+      border: var(--outline); border-radius: 999px; background: var(--fluff);
+      padding: 0.35rem 0.95rem; font-weight: 600; font-size: 0.9rem; min-height: 40px;
+      box-shadow: 3px 3px 0 var(--ink); transition: translate 0.12s, box-shadow 0.12s, background-color 0.15s;
+    }
+    .pill:nth-child(odd) { rotate: -2deg; }
+    .pill:nth-child(even) { rotate: 2deg; }
+    .pill:hover { background: var(--bubblegum); }
+    .no-tilt { rotate: none !important; }
+    .toon-btn.hidden { display: none; }
+    .burst[hidden] { display: none; }
+    .pill.is-active { background: var(--taffy); color: #fff; box-shadow: 1px 1px 0 var(--ink); translate: 2px 2px; }
+
+    /* ---------- Comic-book starbursts (POW! YUM!) ---------- */
+    .burst {
+      display: grid; place-items: center; text-align: center;
+      clip-path: polygon(50.0% 0.0%, 58.0% 14.9%, 71.7% 5.0%, 72.4% 21.9%, 89.1% 18.8%, 82.4% 34.4%, 98.7% 38.9%, 86.0% 50.0%, 98.7% 61.1%, 82.4% 65.6%, 89.1% 81.2%, 72.4% 78.1%, 71.7% 95.0%, 58.0% 85.1%, 50.0% 100.0%, 42.0% 85.1%, 28.3% 95.0%, 27.6% 78.1%, 10.9% 81.2%, 17.6% 65.6%, 1.3% 61.1%, 14.0% 50.0%, 1.3% 38.9%, 17.6% 34.4%, 10.9% 18.8%, 27.6% 21.9%, 28.3% 5.0%, 42.0% 14.9%);
+      font-family: 'Chewy', cursive; color: var(--ink); line-height: 1;
+      filter: drop-shadow(3px 3px 0 var(--ink));
+    }
+    .burst-inner { display: grid; place-items: center; width: 100%; height: 100%; }
+    .burst-nacho { background: var(--nacho); }
+    .burst-ketchup { background: var(--ketchup); color: #fff; }
+    .burst-lime { background: var(--lime); }
+    .burst-taffy { background: var(--taffy); color: #fff; }
+
+    /* ---------- Tape strip (holds polaroid & stickers on) ---------- */
+    .tape {
+      position: absolute; width: 90px; height: 26px; background: rgba(255, 190, 11, 0.75);
+      border: 2px solid rgba(30, 22, 51, 0.25); top: -12px; left: 50%; translate: -50% 0; rotate: -6deg;
+    }
+
+    /* ---------- Ingredient checklist ---------- */
+    .ing-item {
+      background: var(--fluff); border: var(--outline); border-radius: var(--wobble);
+      box-shadow: 3px 3px 0 var(--ink); transition: background-color 0.15s;
+    }
+    .ing-item:hover { background: #FFF9FB; }
+    .ing-item.is-checked { background: rgba(255, 255, 255, 0.55); box-shadow: 1px 1px 0 var(--ink); }
+    .ing-box {
+      width: 30px; height: 30px; border: var(--outline); border-radius: 9px 4px 10px 5px;
+      display: grid; place-items: center; background: var(--banana); font-size: 17px; flex: none;
+    }
+    .ing-item.is-checked .ing-box { background: var(--taffy); border-color: var(--ink); }
+    /* Purple squiggle strike-through */
+    .squiggle-strike {
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%239B5DE5' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 58% / 16px 8px;
+      opacity: 0.7;
+    }
+    .measure { color: #C9184A; font-weight: 700; }
+
+    /* ---------- Steps ---------- */
+    .step-item {
+      background: var(--fluff); border: var(--outline); border-radius: var(--wobble-alt);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .step-item.is-done { background: #F4FCE8; box-shadow: 1px 1px 0 var(--ink); }
+    .step-num {
+      width: 42px; height: 42px; flex: none; display: grid; place-items: center;
+      border: var(--outline); border-radius: 50% 45% 55% 48%; font-family: 'Chewy', cursive; font-size: 20px;
+      background: var(--nacho); color: var(--ink);
+    }
+    .step-item.is-done .step-num { background: var(--lime); }
+
+    /* ---------- Animations: jelly physics ---------- */
+    /* Squash-and-stretch on every click. Uses the `scale` property so it
+       composes with rotate() tilts instead of overriding them. */
+    @keyframes boing {
+      0% { scale: 1 1; }
+      25% { scale: 1.14 0.82; }
+      50% { scale: 0.9 1.12; }
+      70% { scale: 1.05 0.96; }
+      100% { scale: 1 1; }
+    }
+    .boing { animation: boing 0.45s var(--boing); }
+
+    @keyframes globeWobbleSpin {
       0% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(200deg) scale(1.15); }
-      100% { transform: rotate(360deg) scale(1); }
+      40% { transform: rotate(540deg) scale(1.35, 0.8); }
+      70% { transform: rotate(700deg) scale(0.88, 1.18); }
+      100% { transform: rotate(720deg) scale(1); }
     }
-    .animate-compass {
-      animation: compassSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .animate-compass, .flag-spin { animation: globeWobbleSpin 1s var(--boing); display: inline-block; }
+
+    @keyframes polaroidShake {
+      0%, 100% { translate: 0 0; rotate: 0deg; }
+      15% { translate: -10px 0; rotate: -3deg; }
+      30% { translate: 10px 0; rotate: 3deg; }
+      45% { translate: -8px 0; rotate: -2deg; }
+      60% { translate: 8px 0; rotate: 2deg; }
+      75% { translate: -4px 0; rotate: -1deg; }
     }
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .shake { animation: polaroidShake 0.45s ease-in-out; }
+
+    @keyframes springDrop {
+      0% { opacity: 0; translate: 0 -60px; scale: 1.04 0.92; }
+      55% { opacity: 1; translate: 0 8px; scale: 0.97 1.04; }
+      80% { translate: 0 -3px; scale: 1.01 0.99; }
+      100% { opacity: 1; translate: 0 0; scale: 1 1; }
     }
-    .animate-card {
-      animation: fadeSlideUp 0.4s ease-out forwards;
+    .animate-card { animation: springDrop 0.7s var(--boing) both; }
+
+    @keyframes scalePop {
+      0% { scale: 1; }
+      40% { scale: 1.08; }
+      70% { scale: 0.97; }
+      100% { scale: 1; }
     }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .pop { animation: scalePop 0.35s var(--boing); }
+
+    @keyframes burstIn {
+      0% { opacity: 0; transform: scale(0.2) rotate(-40deg); }
+      70% { opacity: 1; transform: scale(1.15) rotate(8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-6deg); }
     }
-    ::-webkit-scrollbar-track {
-      background: #F3ECE1;
+    .burst-in { animation: burstIn 0.6s var(--boing) both; }
+
+    @keyframes jiggle {
+      0%, 100% { rotate: -4deg; }
+      50% { rotate: 4deg; }
     }
-    ::-webkit-scrollbar-thumb {
-      background: #D4C7B4;
-      border-radius: 9999px;
+    .jiggle { animation: jiggle 2.4s ease-in-out infinite; }
+
+    @keyframes loaderBob {
+      0%, 100% { transform: translateY(0) rotate(-8deg) scale(1, 1); }
+      50% { transform: translateY(-14px) rotate(8deg) scale(0.95, 1.06); }
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #C24D2C;
+    .loader-globe { animation: loaderBob 0.9s ease-in-out infinite; display: inline-block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--banana); }
+    ::-webkit-scrollbar-thumb { background: var(--taffy); border: 2px solid var(--ink); border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-terracotta selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-nacho selection:text-ink">
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-parchment/95 backdrop-blur-md border-b border-sand">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+  <header class="sticky top-0 z-30 bg-banana/95 backdrop-blur-sm border-b-[3px] border-ink">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
       <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-terracotta text-parchment flex items-center justify-center shadow-sm">
-          <svg id="brand-compass" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-          </svg>
-        </div>
-      <!-- Right Controls: Live API Status Pill + Diagnostic Logs Toggle + Saved Cookbook Button -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <a href="#" class="flex items-center gap-2.5 min-w-0" aria-label="Atlas &amp; Apron home">
+        <span class="toon w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-nacho grid place-items-center text-2xl shrink-0 tilt-l">
+          <span id="brand-compass" class="inline-block" aria-hidden="true">🌍</span>
+        </span>
+        <span class="min-w-0">
+          <span class="font-bubble text-xl sm:text-3xl leading-none text-ketchup block whitespace-nowrap" style="text-shadow: 2px 2px 0 #1E1633;">Atlas &amp; Apron</span>
+          <span class="stamp text-[10px] sm:text-[11px] text-ink/70 hidden sm:block truncate">Official food passport // No refunds</span>
+        </span>
+      </a>
+
+      <!-- Right Controls: Live API Status Pill + Cookbook -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <button
           id="api-status-pill"
           type="button"
-          title="Click to toggle Diagnostic Connection Logs"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/20 hover:brightness-95 transition-all cursor-pointer active:scale-95"
+          title="Peek at the connection logs"
+          class="pill stamp inline-flex items-center gap-1.5 text-[11px] no-tilt !px-3 sm:!px-[0.95rem]"
         >
-          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-olive animate-pulse"></span>
-          <span id="api-status-text">Connecting...</span>
-          <span class="ml-1 px-1.5 py-0.5 rounded-full bg-charcoal/10 text-[10px] font-mono uppercase tracking-wider">Logs</span>
+          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-nacho border-2 border-ink animate-pulse"></span>
+          <span id="api-status-text" class="sr-only sm:not-sr-only">Connecting...</span>
         </button>
 
-        <button id="open-cookbook-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-cream hover:bg-sand text-charcoal border border-sand transition-all text-sm font-semibold shadow-sm active:scale-95">
-          <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-          </svg>
-          <span>Cookbook</span>
-          <span id="saved-count-badge" class="ml-0.5 px-2 py-0.5 text-xs rounded-full bg-terracotta text-white font-bold">0</span>
+        <button id="open-cookbook-btn" type="button" class="toon-btn btn-fluff px-3 sm:px-4 py-2 text-base sm:text-lg">
+          <span aria-hidden="true">📖</span>
+          <span class="hidden sm:inline">Cookbook</span>
+          <span id="saved-count-badge" class="stamp min-w-[26px] h-[26px] px-1.5 grid place-items-center rounded-full bg-ketchup text-white text-xs border-2 border-ink">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Toggleable Diagnostic Log Drawer / Console Panel -->
-  <section id="diagnostic-panel" class="hidden border-b border-sand bg-charcoal text-parchment shadow-inner">
+  <!-- Toggleable Diagnostic Log Drawer / "Mission Control" -->
+  <section id="diagnostic-panel" class="hidden border-b-[3px] border-ink bg-ink text-banana">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-banana/20">
         <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-terracotta/20 text-terracotta font-mono text-xs font-bold">&gt;_</span>
+          <span class="text-2xl" aria-hidden="true">📡</span>
           <div>
-            <h2 class="text-xs sm:text-sm font-bold tracking-wide uppercase text-parchment">Connection &amp; API Diagnostic Logs</h2>
-            <p id="diagnostic-summary" class="text-[11px] text-parchment/60 font-mono">Monitoring lifecycle milestones, fetch timeouts (6.0s max), and fallback transitions</p>
+            <h2 class="stamp text-xs sm:text-sm text-nacho">Mission control // Connection logs</h2>
+            <p id="diagnostic-summary" class="text-[11px] text-banana/60 font-mono">Monitoring lifecycle milestones, fetch timeouts (6.0s max), and fallback transitions</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="retry-live-api-btn" type="button" class="px-3 py-1.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer">
-            Retry Live API
-          </button>
-          <button id="copy-logs-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-parchment text-xs font-semibold transition-all active:scale-95 cursor-pointer">
-            Copy Logs
-          </button>
-          <button id="clear-logs-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-parchment/75 text-xs font-medium transition-all cursor-pointer">
-            Clear
-          </button>
-          <button id="close-diagnostic-btn" type="button" class="p-1.5 rounded-xl hover:bg-white/10 text-parchment/75 hover:text-white transition-colors cursor-pointer" aria-label="Close Logs">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
+          <button id="retry-live-api-btn" type="button" class="toon-btn btn-ketchup !border-banana !shadow-none px-3 py-1 text-sm">Retry Live API</button>
+          <button id="copy-logs-btn" type="button" class="toon-btn btn-fluff !shadow-none px-3 py-1 text-sm">Copy Logs</button>
+          <button id="clear-logs-btn" type="button" class="toon-btn btn-fluff !shadow-none px-3 py-1 text-sm">Clear</button>
+          <button id="close-diagnostic-btn" type="button" class="w-11 h-11 grid place-items-center rounded-full hover:bg-white/10 text-banana text-xl" aria-label="Close logs">✕</button>
         </div>
       </div>
 
@@ -153,72 +313,59 @@
   </section>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 sm:space-y-10">
 
-    <!-- Control Bar: Region Filter & Primary Shuffle Buttons -->
-    <section class="bg-cream/80 border border-sand rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- Region Filter Pills -->
-        <div class="space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-muted block">Filter Expedition Region</span>
-          <div id="region-filters" class="flex flex-wrap gap-1.5 sm:gap-2">
-            <button data-region="All" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-charcoal text-parchment shadow-sm">All Regions</button>
-            <button data-region="Asia" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Asia</button>
-            <button data-region="Europe" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Europe</button>
-            <button data-region="Africa" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Africa</button>
-            <button data-region="Americas" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Americas</button>
-            <button data-region="Oceania" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Oceania</button>
+    <!-- Control Bar: Region Filter & Primary Buttons -->
+    <section class="toon wobbly bg-fluff p-4 sm:p-6 relative">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-2.5">
+          <span class="stamp text-[11px] text-ink/70 block">Pick your expedition zone</span>
+          <div id="region-filters" class="flex flex-wrap gap-2.5">
+            <button type="button" data-region="All" class="region-pill pill is-active">🌐 Everywhere</button>
+            <button type="button" data-region="Asia" class="region-pill pill">Asia</button>
+            <button type="button" data-region="Europe" class="region-pill pill">Europe</button>
+            <button type="button" data-region="Africa" class="region-pill pill">Africa</button>
+            <button type="button" data-region="Americas" class="region-pill pill">Americas</button>
+            <button type="button" data-region="Oceania" class="region-pill pill">Oceania</button>
           </div>
         </div>
 
-        <!-- Primary Action Buttons -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 lg:pt-0">
-          <button id="shuffle-country-btn" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer">
-            <svg id="globe-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="2" y1="12" x2="22" y2="12"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-            <span>New Country</span>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <button id="shuffle-country-btn" type="button" class="toon-btn btn-ketchup px-6 py-3.5 text-xl sm:text-2xl">
+            <span id="globe-icon" class="inline-block text-2xl" aria-hidden="true">🌍</span>
+            <span>Spin the Culinary Globe!</span>
           </button>
-
-          <button id="new-recipe-btn" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-parchment hover:bg-sand text-charcoal border-2 border-charcoal/15 font-semibold text-sm sm:text-base shadow-sm transition-all active:scale-95 cursor-pointer">
-            <svg id="dish-refresh-icon" class="w-5 h-5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="23 4 23 10 17 10"/>
-              <polyline points="1 20 1 14 7 14"/>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-            </svg>
-            <span>New Recipe <span class="text-muted font-normal">(Same Country)</span></span>
+          <button id="new-recipe-btn" type="button" class="toon-btn btn-slushie px-5 py-3.5 text-lg sm:text-xl">
+            <span id="dish-refresh-icon" class="inline-block text-xl" aria-hidden="true">🍽️</span>
+            <span>Wait, What Else Ya Got?</span>
           </button>
         </div>
       </div>
     </section>
 
     <!-- Country & Culinary Context Banner -->
-    <section id="country-context-card" class="bg-parchment border border-sand rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
-      <div class="absolute -right-8 -top-10 text-[130px] opacity-[0.06] pointer-events-none select-none" id="bg-flag-watermark">🌍</div>
+    <section id="country-context-card" class="toon wobbly-alt bg-fluff p-6 sm:p-8 relative overflow-hidden">
+      <div class="absolute -right-6 -bottom-10 text-[150px] opacity-[0.08] pointer-events-none select-none" id="bg-flag-watermark" aria-hidden="true">🌍</div>
 
       <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-2.5 max-w-2xl">
+        <div class="space-y-3 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2.5">
-            <span id="country-flag" class="text-4xl sm:text-5xl leading-none drop-shadow-sm" role="img" aria-label="Country Flag">🇯🇵</span>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span id="country-region-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-olive/15 text-olive">Asia</span>
-                <span id="country-capital" class="text-xs font-medium text-muted">Capital: Tokyo</span>
-              </div>
-              <h1 id="country-name" class="font-editorial text-3xl sm:text-5xl font-bold text-charcoal tracking-tight mt-0.5">Japan</h1>
-            </div>
+            <span id="country-region-badge" class="stamp toon tilt-l inline-block bg-nacho text-[11px] px-2.5 py-1 rounded-md !shadow-[2px_2px_0_#1E1633]">Asia</span>
+            <span id="country-capital" class="stamp text-[11px] text-ink/70">Capital: Tokyo</span>
           </div>
-          <p id="country-culinary-note" class="text-sm sm:text-base text-muted leading-relaxed">
-            Defined by seasonality (shun), umami-rich dashi broths, delicate fermentation, and harmony between visual presentation and pure, unadorned ingredients.
+          <div class="flex items-center gap-3 sm:gap-4">
+            <span id="country-flag" class="text-5xl sm:text-6xl leading-none inline-block" role="img" aria-label="Country flag">🇯🇵</span>
+            <h1 id="country-name" class="font-display text-4xl sm:text-6xl leading-[1.05] text-ink squiggle">Japan</h1>
+          </div>
+          <p id="country-culinary-note" class="text-base sm:text-lg text-ink/80 leading-relaxed">
+            Seasonality, umami-rich dashi and meticulous technique define everything from washoku home cooking to comforting curry rice.
           </p>
         </div>
 
         <!-- Signature Pantry / Spices -->
-        <div class="bg-cream rounded-2xl p-4 sm:p-5 border border-sand md:min-w-[270px] md:max-w-xs shrink-0">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-terracotta block mb-2.5">Signature Pantry &amp; Aromatics</span>
-          <div id="country-spices" class="flex flex-wrap gap-1.5">
+        <div class="toon wobbly bg-banana p-4 sm:p-5 md:min-w-[270px] md:max-w-xs shrink-0 tilt-rs relative">
+          <span class="stamp text-[11px] text-ketchup block mb-2.5">Customs declaration: spices</span>
+          <div id="country-spices" class="flex flex-wrap gap-2">
             <!-- Populated dynamically -->
           </div>
         </div>
@@ -226,163 +373,130 @@
     </section>
 
     <!-- Detailed Recipe Card -->
-    <article id="recipe-card-container" class="bg-white border border-sand rounded-3xl shadow-md overflow-hidden animate-card relative">
+    <article id="recipe-card-container" class="toon wobbly bg-fluff relative animate-card">
 
-      <!-- Skeleton Loading Overlay -->
-      <div id="recipe-skeleton-overlay" class="hidden p-6 sm:p-10 space-y-8 animate-pulse bg-white">
-        <div class="flex flex-col md:flex-row gap-6 justify-between">
-          <div class="space-y-4 flex-1">
-            <div class="flex gap-2">
-              <div class="h-6 w-28 bg-sand/70 rounded-full"></div>
-              <div class="h-6 w-24 bg-sand/70 rounded-full"></div>
-            </div>
-            <div class="h-12 w-3/4 bg-sand/80 rounded-2xl"></div>
-            <div class="h-6 w-1/2 bg-sand/60 rounded-xl"></div>
-            <div class="h-20 w-full bg-cream rounded-2xl"></div>
-          </div>
-          <div class="w-full md:w-64 h-48 bg-sand/70 rounded-2xl shrink-0"></div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-sand">
-          <div class="h-16 bg-parchment rounded-2xl"></div>
-          <div class="h-16 bg-parchment rounded-2xl"></div>
-          <div class="h-16 bg-parchment rounded-2xl"></div>
-          <div class="h-16 bg-parchment rounded-2xl"></div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
-          <div class="lg:col-span-5 space-y-3">
-            <div class="h-8 w-40 bg-sand/70 rounded-xl"></div>
-            <div class="h-12 bg-parchment rounded-2xl"></div>
-            <div class="h-12 bg-parchment rounded-2xl"></div>
-            <div class="h-12 bg-parchment rounded-2xl"></div>
-            <div class="h-12 bg-parchment rounded-2xl"></div>
-          </div>
-          <div class="lg:col-span-7 space-y-4">
-            <div class="h-8 w-48 bg-sand/70 rounded-xl"></div>
-            <div class="h-20 bg-parchment rounded-2xl"></div>
-            <div class="h-20 bg-parchment rounded-2xl"></div>
-            <div class="h-20 bg-parchment rounded-2xl"></div>
-          </div>
-        </div>
+      <!-- Goofy loading panel -->
+      <div id="recipe-skeleton-overlay" class="hidden px-6 py-16 sm:py-24 text-center space-y-5" role="status" aria-live="polite">
+        <span class="loader-globe text-7xl" aria-hidden="true">🌍</span>
+        <p id="loading-quip" class="font-display text-2xl sm:text-3xl text-ink">Bribing customs officers...</p>
+        <p class="stamp text-[11px] text-ink/60">Please keep hands and spatulas inside the vehicle</p>
       </div>
 
       <!-- Loaded Recipe Content Wrapper -->
       <div id="recipe-loaded-content">
         <!-- Recipe Top Header -->
-        <div class="p-6 sm:p-10 border-b border-sand bg-gradient-to-b from-cream/50 to-white">
-          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-            <div class="space-y-3 max-w-3xl flex-1">
-              <!-- Tags & Dish Counter -->
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="recipe-index-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-charcoal text-parchment">Recipe 1 of 1</span>
-                <span id="recipe-category-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-saffron/15 text-saffron">Main Course</span>
-                <span id="recipe-dietary-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-olive/15 text-olive">Traditional</span>
+        <div class="p-6 sm:p-10 border-b-[3px] border-dashed border-ink/25 relative">
+          <div class="burst burst-nacho jiggle absolute -top-7 -left-4 sm:-left-7 w-20 h-20 sm:w-24 sm:h-24 text-xl sm:text-2xl z-10" aria-hidden="true">YUM!</div>
+
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
+            <div class="space-y-4 max-w-3xl flex-1">
+              <!-- Sticker-bomb badges -->
+              <div class="flex flex-wrap items-center gap-3 pt-3">
+                <span id="recipe-index-pill" class="stamp toon tilt-l inline-block bg-ink text-banana text-[11px] px-2.5 py-1 rounded-md !shadow-[2px_2px_0_#FF4D6D]">Dish 1 of 1</span>
+                <span id="recipe-category-badge" class="toon tilt-r inline-block bg-nacho font-semibold text-sm px-3 py-1 rounded-full !shadow-[2px_2px_0_#1E1633]">Main Course</span>
+                <span id="recipe-dietary-badge" class="toon tilt-l inline-block bg-lime font-semibold text-sm px-3 py-1 rounded-full !shadow-[2px_2px_0_#1E1633]">Traditional</span>
               </div>
 
-              <!-- Dish Title & Local/Area Subtitle -->
               <div>
-                <h2 id="recipe-title" class="font-editorial text-3xl sm:text-5xl font-bold text-charcoal leading-tight">
-                  Loading Dish...
-                </h2>
-                <p id="recipe-native-name" class="font-editorial italic text-xl sm:text-2xl text-terracotta mt-0.5">
-                  Authentic Regional Specialty
-                </p>
+                <h2 id="recipe-title" class="font-display text-4xl sm:text-5xl leading-[1.05] text-ink" style="text-wrap: balance;">Loading Dish...</h2>
+                <p id="recipe-native-name" class="stamp text-xs sm:text-sm text-slushie mt-2">Authentic Regional Specialty</p>
               </div>
 
-              <!-- Cultural Story / Tags Summary -->
-              <p id="recipe-description" class="text-sm sm:text-base text-muted leading-relaxed pt-1">
+              <p id="recipe-description" class="text-base sm:text-lg text-ink/80 leading-relaxed">
                 Fetching authentic culinary details from around the world...
               </p>
 
-              <!-- Action Buttons: Save Recipe + Optional YouTube Video Tutorial -->
-              <div class="flex flex-wrap items-center gap-3 pt-2">
-                <button id="bookmark-recipe-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl border-2 border-sand hover:border-terracotta bg-parchment hover:bg-cream text-charcoal font-semibold text-sm transition-all active:scale-95 cursor-pointer">
-                  <svg id="bookmark-icon" class="w-5 h-5 text-terracotta transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-                  </svg>
-                  <span id="bookmark-btn-text">Save Recipe</span>
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <button id="bookmark-recipe-btn" type="button" class="toon-btn btn-nacho px-5 py-2.5 text-lg">
+                  <span id="bookmark-icon" aria-hidden="true">🔖</span>
+                  <span id="bookmark-btn-text">Stick It in My Cookbook</span>
                 </button>
-
-                <a id="youtube-tutorial-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-cream hover:bg-sand text-charcoal border border-sand font-semibold text-sm transition-all active:scale-95">
-                  <svg class="w-5 h-5 text-terracotta" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                  </svg>
-                  <span>Watch Video Guide</span>
+                <a id="youtube-tutorial-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden toon-btn btn-fluff px-5 py-2.5 text-lg">
+                  <span aria-hidden="true">📺</span>
+                  <span>Watch the Cooking Show</span>
                 </a>
               </div>
             </div>
 
-            <!-- Dish Photography Thumbnail -->
-            <div id="recipe-image-wrapper" class="w-full lg:w-72 xl:w-80 shrink-0">
-              <div class="relative rounded-2xl overflow-hidden border border-sand shadow-sm bg-cream aspect-[4/3]">
-                <img
-                  id="recipe-thumb"
-                  src="https://placehold.co/640x480/F3ECE1/665E57?text=Atlas+%26+Apron"
-                  onerror="this.onerror=null;this.src='https://placehold.co/640x480/F3ECE1/665E57?text=Traditional+Dish';"
-                  alt="Dish photograph"
-                  class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                />
+            <!-- Dish Photo as a taped-on Polaroid -->
+            <div id="recipe-image-wrapper" class="w-full sm:w-80 lg:w-72 xl:w-80 shrink-0 mx-auto lg:mx-0">
+              <div class="toon bg-fluff p-3 pb-12 tilt-r relative rounded-sm">
+                <span class="tape" aria-hidden="true"></span>
+                <div class="border-[3px] border-ink bg-bubblegum aspect-[4/3] overflow-hidden">
+                  <img
+                    id="recipe-thumb"
+                    src="https://placehold.co/640x480/FFE3EC/1E1633?text=Atlas+%26+Apron"
+                    onerror="this.onerror=null;this.src='https://placehold.co/640x480/FFE3EC/1E1633?text=Yum!';"
+                    alt="Dish photograph"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <span class="font-display absolute bottom-3 left-0 right-0 text-center text-xl text-ink/80">tastes like adventure!</span>
               </div>
             </div>
           </div>
 
-          <!-- Quick Stats Bar -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-sand">
-            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80">
-              <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Est. Prep</span>
-              <span id="stat-prep" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">15 mins</span>
+          <!-- Quick Stats: sticker tiles -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 mt-10">
+            <div class="toon wobbly bg-bubblegum p-3.5 tilt-ls">
+              <span class="stamp text-[10px] text-ink/70 block">Prep (ish)</span>
+              <span id="stat-prep" class="font-display text-2xl text-ink block">15 mins</span>
             </div>
-            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80">
-              <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Est. Cook</span>
-              <span id="stat-cook" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">25 mins</span>
+            <div class="toon wobbly-alt bg-soda p-3.5 tilt-rs">
+              <span class="stamp text-[10px] text-ink/70 block">Cook (ish)</span>
+              <span id="stat-cook" class="font-display text-2xl text-ink block">25 mins</span>
             </div>
-            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80">
-              <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Complexity</span>
-              <span id="stat-difficulty" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">Medium</span>
+            <div class="toon wobbly bg-banana p-3.5 tilt-ls">
+              <span class="stamp text-[10px] text-ink/70 block">Chaos level</span>
+              <span id="stat-difficulty" class="font-display text-2xl text-ink block">Medium</span>
             </div>
-            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80 flex items-center justify-between">
-              <div>
-                <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Servings</span>
-                <span id="stat-servings" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">4 servings</span>
+            <div class="toon wobbly-alt bg-fluff p-3.5 tilt-rs flex flex-col items-start gap-1.5">
+              <div class="min-w-0">
+                <span class="stamp text-[10px] text-ink/70 block">Feeds</span>
+                <span id="stat-servings" class="font-display text-2xl text-ink block whitespace-nowrap">4 humans</span>
               </div>
-              <!-- Scaler Toggle -->
-              <div class="inline-flex rounded-xl bg-cream p-1 border border-sand" role="group" aria-label="Serving Multiplier">
-                <button id="scale-1x-btn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-terracotta text-white transition-all">1x</button>
-                <button id="scale-2x-btn" class="px-2.5 py-1 rounded-lg text-xs font-bold text-charcoal hover:bg-sand/60 transition-all">2x</button>
+              <div class="inline-flex gap-1" role="group" aria-label="Serving multiplier">
+                <button id="scale-1x-btn" type="button" class="scale-btn pill no-tilt !px-2.5 !min-h-[36px] !text-sm is-active">1x</button>
+                <button id="scale-2x-btn" type="button" class="scale-btn pill no-tilt !px-2.5 !min-h-[36px] !text-sm">2x</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Two-Column Recipe Body: Ingredients & Steps -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-sand">
-          
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
           <!-- Left Column: Interactive Ingredients Checklist -->
-          <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-parchment/30 space-y-5">
-            <div class="flex items-center justify-between gap-2">
+          <div class="lg:col-span-5 p-5 sm:p-8 lg:p-10 bg-bubblegum relative lg:rounded-bl-[255px_15px] border-b-[3px] lg:border-b-0 lg:border-r-[3px] border-dashed border-ink/25">
+            <div class="flex items-start justify-between gap-2 mb-5">
               <div>
-                <div class="flex items-center gap-2.5">
-                  <h3 class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal">Ingredients</h3>
-                  <span id="ingredient-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta">0 items</span>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h3 class="font-display text-3xl text-ink squiggle">Grocery Loot</h3>
+                  <span id="ingredient-count-badge" class="stamp toon tilt-r inline-block bg-fluff text-[10px] px-2 py-0.5 rounded-md !shadow-[2px_2px_0_#1E1633]">0 items</span>
                 </div>
-                <p class="text-xs text-muted mt-0.5">Tap items to check off your mise en place</p>
+                <p class="text-sm text-ink/70 mt-1">Tap each thing as you round it up</p>
               </div>
-              <span id="ingredient-progress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cream border border-sand text-muted shrink-0">0 / 0</span>
+              <span id="ingredient-progress" class="stamp toon bg-fluff text-xs px-2.5 py-1 rounded-full shrink-0 !shadow-[2px_2px_0_#1E1633]">0 / 0</span>
             </div>
 
-            <ul id="ingredients-list" class="space-y-2.5">
+            <div id="wizard-burst" hidden class="burst burst-taffy w-44 h-44 sm:w-48 sm:h-48 text-lg mx-auto mb-4 px-8" role="status">
+              <span>MISE EN PLACE LEVEL:<br><span class="text-3xl">WIZARD!</span></span>
+            </div>
+
+            <ul id="ingredients-list" class="space-y-3">
               <!-- Dynamically populated checklist items -->
             </ul>
           </div>
 
-          <!-- Right Column: Step-by-Step Instructions & Chef's Tip -->
-          <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-8">
+          <!-- Right Column: Steps & Chef's commentary -->
+          <div class="lg:col-span-7 p-5 sm:p-8 lg:p-10 space-y-8">
             <div class="space-y-5">
-              <div class="flex items-center justify-between">
+              <div class="flex items-start justify-between gap-3">
                 <div>
-                  <h3 class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal">Preparation Steps</h3>
-                  <p class="text-xs text-muted mt-0.5">Click any step to mark it complete as you cook</p>
+                  <h3 class="font-display text-3xl text-ink squiggle sq-blue">The Game Plan</h3>
+                  <p class="text-sm text-ink/70 mt-1">Bonk a step when it's done</p>
                 </div>
-                <button id="reset-progress-btn" class="text-xs font-semibold text-terracotta hover:underline">Reset checks</button>
+                <button id="reset-progress-btn" type="button" class="stamp text-[11px] text-ketchup underline decoration-wavy underline-offset-4 min-h-[44px] px-1">Start over</button>
               </div>
 
               <ol id="instructions-list" class="space-y-4">
@@ -390,15 +504,11 @@
               </ol>
             </div>
 
-            <!-- Chef's Tip / Authentic Serving Suggestion -->
-            <div class="bg-cream border-l-4 border-terracotta rounded-r-2xl p-5 sm:p-6 space-y-1.5">
-              <div class="flex items-center gap-2 text-terracotta font-bold text-xs uppercase tracking-widest">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
-                </svg>
-                <span>Culinary Dispatch Note</span>
-              </div>
-              <p id="recipe-chefs-tip" class="text-sm sm:text-base text-charcoal/90 leading-relaxed">
+            <!-- Goofy chef commentary -->
+            <div class="toon wobbly-alt bg-soda p-5 sm:p-6 space-y-2 tilt-rs relative">
+              <div class="burst burst-ketchup absolute -top-6 -right-3 w-16 h-16 text-base rotate-12" aria-hidden="true">POW!</div>
+              <h4 id="chefs-tip-heading" class="font-display text-2xl text-ink pr-12">Warning: May Cause Happy Dances</h4>
+              <p id="recipe-chefs-tip" class="text-base text-ink/85 leading-relaxed">
                 Read through all steps before heating your pan and organize your measured aromatics within easy reach.
               </p>
             </div>
@@ -410,37 +520,32 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-sand bg-cream/60 py-6 mt-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-      <p><strong>Atlas &amp; Apron</strong> — Powered live by TheMealDB Open Culinary Archive.</p>
-      <p id="footer-stats">Exploring Asia, Europe, Africa, Americas &amp; Oceania</p>
+  <footer class="border-t-[3px] border-ink bg-nacho py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-ink">
+      <p><strong class="font-display text-lg">Atlas &amp; Apron</strong> — recipes served live by <a href="https://www.themealdb.com" class="underline decoration-wavy underline-offset-2">TheMealDB</a>.</p>
+      <p id="footer-stats" class="stamp text-[11px]">Stamped in Asia // Europe // Africa // Americas // Oceania</p>
     </div>
   </footer>
 
   <!-- Slide-Over Saved Cookbook Drawer -->
-  <div id="cookbook-backdrop" class="fixed inset-0 bg-charcoal/40 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-300"></div>
-  <aside id="cookbook-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-parchment border-l border-sand shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="p-6 border-b border-sand flex items-center justify-between bg-cream">
+  <div id="cookbook-backdrop" class="fixed inset-0 bg-ink/50 z-40 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cookbook-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-banana border-l-[3px] border-ink z-50 transform translate-x-full transition-transform duration-300 flex flex-col" aria-label="Saved cookbook">
+    <div class="p-5 sm:p-6 border-b-[3px] border-ink flex items-center justify-between bg-ketchup">
       <div>
-        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal">Saved Cookbook</h2>
-        <p class="text-xs text-muted mt-0.5">Your bookmarked global discoveries</p>
+        <h2 class="font-display text-3xl text-white" style="text-shadow: 2px 2px 0 #1E1633;">My Sticker Book</h2>
+        <p class="stamp text-[10px] text-white/90 mt-0.5">Approved for snacking // Keep away from dogs</p>
       </div>
-      <button id="close-cookbook-btn" class="p-2 rounded-full hover:bg-sand text-charcoal transition-colors" aria-label="Close Cookbook">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
+      <button id="close-cookbook-btn" type="button" class="toon w-11 h-11 rounded-full bg-fluff grid place-items-center text-lg" aria-label="Close cookbook">✕</button>
     </div>
 
-    <div id="saved-recipes-container" class="flex-1 overflow-y-auto p-6 space-y-3">
+    <div id="saved-recipes-container" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
       <!-- Saved items populated via JS -->
     </div>
   </aside>
 
   <!-- Toast Notification -->
-  <div id="toast-notification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-parchment px-5 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
-    <span id="toast-icon">✨</span>
+  <div id="toast-notification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 toon wobbly bg-fluff text-ink px-5 py-3 text-base font-semibold flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-3 max-w-[92vw]" role="status" aria-live="polite">
+    <span id="toast-icon" class="text-xl">✨</span>
     <span id="toast-message">Recipe saved to your Cookbook</span>
   </div>
 
@@ -956,7 +1061,85 @@
       toastNotification: document.getElementById('toast-notification'),
       toastIcon: document.getElementById('toast-icon'),
       toastMessage: document.getElementById('toast-message'),
+
+      // Cartoon extras
+      loadingQuip: document.getElementById('loading-quip'),
+      wizardBurst: document.getElementById('wizard-burst'),
+      chefsTipHeading: document.getElementById('chefs-tip-heading'),
     };
+
+    // =========================================================================
+    // CARTOON COPY & JELLY-PHYSICS HELPERS
+    // =========================================================================
+    const LOADING_QUIPS = [
+      'Bribing customs officers...',
+      'Chasing runaway meatballs...',
+      'Consulting the council of grandmas...',
+      'Untangling the spaghetti...',
+      'Asking the spatula for directions...',
+      'Haggling over the saffron...',
+      'Spinning the globe blindfolded...',
+      'Preheating the imaginary oven...'
+    ];
+    const CHEF_TIP_HEADINGS = [
+      'Warning: May Cause Happy Dances',
+      'Secret Grandma Tech',
+      'Psst... the Chef Whispers',
+      'Classified Kitchen Intel',
+      'Do Not Tell the Neighbors'
+    ];
+    const CHECK_EMOJI = ['✨', '😋'];
+    const SPICE_STICKERS = ['bg-nacho', 'bg-bubblegum', 'bg-soda', 'bg-lime', 'bg-fluff'];
+
+    let quipTimer = null;
+    let quipIndex = Math.floor(Math.random() * LOADING_QUIPS.length);
+    function startLoadingQuips() {
+      clearInterval(quipTimer);
+      const show = () => {
+        els.loadingQuip.textContent = LOADING_QUIPS[quipIndex % LOADING_QUIPS.length];
+        quipIndex++;
+      };
+      show();
+      quipTimer = setInterval(show, 1100);
+    }
+    function stopLoadingQuips() {
+      clearInterval(quipTimer);
+      quipTimer = null;
+    }
+
+    // Restart a one-shot CSS animation class on an element
+    function replayAnimation(element, className) {
+      if (!element) return;
+      element.classList.remove(className);
+      void element.offsetWidth;
+      element.classList.add(className);
+    }
+
+    // Polaroid shake; resolves when the shake is done
+    function shakeCard() {
+      return new Promise(resolve => {
+        const card = els.recipeCardContainer;
+        card.classList.remove('animate-card');
+        replayAnimation(card, 'shake');
+        setTimeout(() => { card.classList.remove('shake'); resolve(); }, 450);
+      });
+    }
+
+    function setRegionPills() {
+      document.querySelectorAll('.region-pill').forEach(pill => {
+        pill.classList.toggle('is-active', pill.dataset.region === state.selectedRegion);
+      });
+    }
+
+    // Squash-and-stretch on every click
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('button, a, .ing-item, .step-item');
+      if (!target || target.disabled) return;
+      replayAnimation(target, 'boing');
+    });
+    document.addEventListener('animationend', (e) => {
+      if (e.animationName === 'boing') e.target.classList.remove('boing');
+    });
 
     // =========================================================================
     // DIAGNOSTIC LOGGER & TIMED FETCH WRAPPER
@@ -970,7 +1153,9 @@
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function logEvent(level, message, meta = null) {
@@ -1006,13 +1191,13 @@
 
       els.diagnosticLogEntries.innerHTML = state.diagnosticLogs.map(entry => {
         const style = badgeStyles[entry.level] || badgeStyles.info;
-        const metaStr = entry.meta ? ` <span class="text-parchment/60">${escapeHtml(JSON.stringify(entry.meta))}</span>` : '';
+        const metaStr = entry.meta ? ` <span class="text-banana/60">${escapeHtml(JSON.stringify(entry.meta))}</span>` : '';
         return `
           <div class="flex items-start gap-2 py-1 px-2 rounded-lg bg-white/[0.03] border border-white/5 leading-relaxed">
-            <span class="text-parchment/45 shrink-0">${entry.timestamp}</span>
-            <span class="text-parchment/55 shrink-0 w-16 text-right">+${entry.elapsedMs}ms</span>
+            <span class="text-banana/45 shrink-0">${entry.timestamp}</span>
+            <span class="text-banana/55 shrink-0 w-16 text-right">+${entry.elapsedMs}ms</span>
             <span class="px-1.5 py-0.2 rounded border text-[10px] font-bold uppercase shrink-0 ${style}">${entry.level}</span>
-            <div class="text-parchment/95 break-all">${escapeHtml(entry.message)}${metaStr}</div>
+            <div class="text-banana/95 break-all">${escapeHtml(entry.message)}${metaStr}</div>
           </div>
         `;
       }).join('');
@@ -1278,13 +1463,11 @@
       els.newRecipeBtn.disabled = loading;
 
       if (loading) {
-        els.shuffleCountryBtn.classList.add('opacity-70', 'cursor-wait');
-        els.newRecipeBtn.classList.add('opacity-70', 'cursor-wait');
+        startLoadingQuips();
         els.recipeSkeletonOverlay.classList.remove('hidden');
         els.recipeLoadedContent.classList.add('hidden');
       } else {
-        els.shuffleCountryBtn.classList.remove('opacity-70', 'cursor-wait');
-        els.newRecipeBtn.classList.remove('opacity-70', 'cursor-wait');
+        stopLoadingQuips();
         els.recipeSkeletonOverlay.classList.add('hidden');
         els.recipeLoadedContent.classList.remove('hidden');
       }
@@ -1292,24 +1475,18 @@
 
     function updateApiStatusPill(status) {
       // status: 'connecting' | 'live' | 'fallback'
-      const badgeSpan = '<span class="ml-1 px-1.5 py-0.5 rounded-full bg-charcoal/10 text-[10px] font-mono uppercase tracking-wider">Logs</span>';
+      const dotBase = 'w-2.5 h-2.5 rounded-full border-2 border-ink';
       if (status === 'live') {
         state.isLiveMode = true;
-        els.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/20 hover:brightness-95 transition-all cursor-pointer active:scale-95';
-        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-olive';
+        els.apiStatusDot.className = `${dotBase} bg-lime`;
         els.apiStatusText.textContent = 'Live via TheMealDB';
       } else if (status === 'connecting') {
-        els.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-saffron/15 text-saffron border border-saffron/30 hover:brightness-95 transition-all cursor-pointer active:scale-95';
-        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-saffron animate-pulse';
+        els.apiStatusDot.className = `${dotBase} bg-nacho animate-pulse`;
         els.apiStatusText.textContent = 'Connecting...';
       } else {
         state.isLiveMode = false;
-        els.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-saffron/15 text-saffron border border-saffron/30 hover:brightness-95 transition-all cursor-pointer active:scale-95';
-        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-saffron';
+        els.apiStatusDot.className = `${dotBase} bg-ketchup`;
         els.apiStatusText.textContent = 'Offline Archive';
-      }
-      if (!els.apiStatusPill.querySelector('.font-mono')) {
-        els.apiStatusPill.insertAdjacentHTML('beforeend', badgeSpan);
       }
       renderDiagnosticLogs();
     }
@@ -1465,6 +1642,7 @@
       triggerSpin(els.globeIcon);
       triggerSpin(els.brandCompass);
       renderCountryContext();
+      triggerSpin(els.countryFlag);
       setLoading(true);
 
       try {
@@ -1525,6 +1703,10 @@
       resetChecklistAndScale();
 
       triggerSpin(els.dishRefreshIcon);
+      state.isLoading = true; // block double-clicks while the card shakes
+      els.newRecipeBtn.disabled = true;
+      els.shuffleCountryBtn.disabled = true;
+      await shakeCard();
       setLoading(true);
 
       try {
@@ -1552,11 +1734,7 @@
       state.countries = OFFLINE_FALLBACK_COUNTRIES;
       // The offline archive only covers a few regions, so clear any region filter
       state.selectedRegion = 'All';
-      document.querySelectorAll('.region-pill').forEach(pill => {
-        pill.className = pill.dataset.region === 'All'
-          ? 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-charcoal text-parchment shadow-sm'
-          : 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand';
-      });
+      setRegionPills();
       const fallbackCountry = OFFLINE_FALLBACK_COUNTRIES[0];
       state.currentCountry = fallbackCountry;
       state.currentAreaMeals = fallbackCountry.fallbackMeals;
@@ -1591,10 +1769,8 @@
       els.countryName.textContent = c.name;
       els.countryCulinaryNote.textContent = c.note;
 
-      els.countrySpices.innerHTML = c.spices.map(spice => `
-        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-parchment text-charcoal border border-sand">
-          ${spice}
-        </span>
+      els.countrySpices.innerHTML = c.spices.map((spice, i) => `
+        <span class="inline-block px-2.5 py-1 rounded-full text-sm font-semibold border-2 border-ink ${SPICE_STICKERS[i % SPICE_STICKERS.length]} ${i % 2 ? 'tilt-rs' : 'tilt-ls'}" style="box-shadow: 2px 2px 0 #1E1633;">${escapeHtml(spice)}</span>
       `).join('');
     }
 
@@ -1605,7 +1781,7 @@
       triggerCardEntrance();
 
       const totalRecipesInCountry = state.currentAreaMeals.length || 1;
-      els.recipeIndexPill.textContent = `Recipe ${state.currentRecipeIndex + 1} of ${totalRecipesInCountry}`;
+      els.recipeIndexPill.textContent = `Dish ${state.currentRecipeIndex + 1} of ${totalRecipesInCountry}`;
       els.recipeCategoryBadge.textContent = r.category;
       els.recipeDietaryBadge.textContent = r.dietary;
 
@@ -1626,17 +1802,13 @@
       els.statPrep.textContent = r.prepTime;
       els.statCook.textContent = r.cookTime;
       els.statDifficulty.textContent = r.difficulty;
-      els.statServings.textContent = `${r.servings * state.servingMultiplier} servings`;
+      els.statServings.textContent = `${r.servings * state.servingMultiplier} humans`;
 
       // Update scaler buttons
-      if (state.servingMultiplier === 1) {
-        els.scale1xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-terracotta text-white transition-all';
-        els.scale2xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-charcoal hover:bg-sand/60 transition-all';
-      } else {
-        els.scale2xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-terracotta text-white transition-all';
-        els.scale1xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-charcoal hover:bg-sand/60 transition-all';
-      }
+      els.scale1xBtn.classList.toggle('is-active', state.servingMultiplier === 1);
+      els.scale2xBtn.classList.toggle('is-active', state.servingMultiplier === 2);
 
+      els.chefsTipHeading.textContent = CHEF_TIP_HEADINGS[Math.floor(Math.random() * CHEF_TIP_HEADINGS.length)];
       els.recipeChefsTip.textContent = r.chefsTip;
 
       renderIngredientsList(r);
@@ -1651,45 +1823,41 @@
       els.ingredientCountBadge.textContent = `${total} ${total === 1 ? 'item' : 'items'}`;
       els.ingredientProgress.textContent = `${checkedCount} / ${total}`;
 
+      // All rounded up? Pop the wizard starburst.
+      const allDone = total > 0 && checkedCount === total;
+      const wasHidden = els.wizardBurst.hidden;
+      els.wizardBurst.hidden = !allDone;
+      if (allDone && wasHidden) replayAnimation(els.wizardBurst, 'burst-in');
+
       if (total === 0) {
         els.ingredientsList.innerHTML = `
-          <li class="p-4 rounded-2xl border border-sand bg-white text-sm text-muted">
-            No ingredient details were listed for this entry. Try shuffling to another recipe!
+          <li class="ing-item p-4 text-base text-ink/80">
+            No ingredients listed for this one. Spin again!
           </li>
         `;
         return;
       }
 
+      const popIdx = state.lastToggledIngredient;
+      state.lastToggledIngredient = null;
+
       els.ingredientsList.innerHTML = list.map((ing, idx) => {
         const isChecked = state.checkedIngredients.has(idx);
-        const itemName = String(ing?.item ?? ing?.name ?? '').trim();
+        const itemName = escapeHtml(String(ing?.item ?? ing?.name ?? '').trim());
         const rawMeasure = ing?.measure ?? ing?.rawMeasure ?? [ing?.amount, ing?.unit].filter(Boolean).join(' ');
-        const displayMeasure = scaleMeasure(rawMeasure, state.servingMultiplier);
-        const measureMarkup = displayMeasure
-          ? `<strong class="font-bold text-terracottaDark">${displayMeasure}</strong> `
-          : '';
+        const displayMeasure = escapeHtml(scaleMeasure(rawMeasure, state.servingMultiplier));
+        const measureMarkup = displayMeasure ? `<span class="measure">${displayMeasure}</span> ` : '';
 
         return `
           <li>
             <button
               type="button"
               data-ing-idx="${idx}"
-              class="ing-toggle w-full text-left flex items-start gap-3 p-3 rounded-2xl border transition-all cursor-pointer ${
-                isChecked
-                  ? 'bg-cream/60 border-sand/60 text-muted'
-                  : 'bg-white border-sand hover:border-terracotta/50 text-charcoal shadow-2xs'
-              }"
+              aria-pressed="${isChecked}"
+              class="ing-toggle ing-item w-full text-left flex items-center gap-3 p-3 cursor-pointer ${isChecked ? 'is-checked' : ''} ${idx === popIdx ? 'pop' : ''}"
             >
-              <span class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
-                isChecked
-                  ? 'bg-olive border-olive text-white'
-                  : 'border-charcoal/30 bg-parchment'
-              }">
-                ${isChecked ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
-              </span>
-              <span class="text-sm leading-snug ${isChecked ? 'line-through opacity-70' : ''}">
-                ${measureMarkup}${itemName}
-              </span>
+              <span class="ing-box" aria-hidden="true">${isChecked ? CHECK_EMOJI[idx % CHECK_EMOJI.length] : ''}</span>
+              <span class="text-base leading-snug ${isChecked ? 'squiggle-strike' : ''}">${measureMarkup}${itemName}</span>
             </button>
           </li>
         `;
@@ -1704,22 +1872,11 @@
             <button
               type="button"
               data-step-idx="${idx}"
-              class="step-toggle w-full text-left flex items-start gap-4 p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer ${
-                isDone
-                  ? 'bg-cream/50 border-sand/70 text-muted'
-                  : 'bg-parchment/40 hover:bg-cream/50 border-sand text-charcoal'
-              }"
+              aria-pressed="${isDone}"
+              class="step-toggle step-item w-full text-left flex items-start gap-4 p-4 sm:p-5 cursor-pointer ${isDone ? 'is-done' : ''}"
             >
-              <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${
-                isDone
-                  ? 'bg-olive text-white'
-                  : 'bg-terracotta text-white shadow-xs'
-              }">
-                ${isDone ? '✓' : idx + 1}
-              </span>
-              <span class="text-sm sm:text-base leading-relaxed pt-0.5 ${isDone ? 'line-through opacity-70' : ''}">
-                ${stepText}
-              </span>
+              <span class="step-num" aria-hidden="true">${isDone ? '✓' : idx + 1}</span>
+              <span class="text-base sm:text-lg leading-relaxed pt-1.5 ${isDone ? 'squiggle-strike' : ''}">${escapeHtml(stepText)}</span>
             </button>
           </li>
         `;
@@ -1736,15 +1893,10 @@
 
     function updateBookmarkButtonState() {
       const saved = isCurrentRecipeSaved();
-      if (saved) {
-        els.bookmarkRecipeBtn.classList.add('border-terracotta', 'bg-terracotta/10');
-        els.bookmarkIcon.setAttribute('fill', 'currentColor');
-        els.bookmarkBtnText.textContent = 'Saved in Cookbook';
-      } else {
-        els.bookmarkRecipeBtn.classList.remove('border-terracotta', 'bg-terracotta/10');
-        els.bookmarkIcon.setAttribute('fill', 'none');
-        els.bookmarkBtnText.textContent = 'Save Recipe';
-      }
+      els.bookmarkRecipeBtn.classList.toggle('btn-nacho', !saved);
+      els.bookmarkRecipeBtn.classList.toggle('btn-fluff', saved);
+      els.bookmarkIcon.textContent = saved ? '⭐' : '🔖';
+      els.bookmarkBtnText.textContent = saved ? 'Stuck in My Cookbook!' : 'Stick It in My Cookbook';
     }
 
     function toggleSaveCurrentRecipe() {
@@ -1756,7 +1908,7 @@
 
       if (existingIdx > -1) {
         state.savedRecipes.splice(existingIdx, 1);
-        showToast(`Removed "${r.title}" from Cookbook`, '🗑️');
+        showToast(`Peeled "${r.title}" off your Cookbook`, '🗑️');
       } else {
         state.savedRecipes.unshift({
           area: c.area,
@@ -1768,7 +1920,7 @@
           category: r.category,
           thumb: r.thumb
         });
-        showToast(`Saved "${r.title}" to your Cookbook`, '🔖');
+        showToast(`Stuck "${r.title}" in your Cookbook!`, '⭐');
       }
 
       persistSavedRecipes();
@@ -1784,53 +1936,48 @@
       if (state.savedRecipes.length === 0) {
         els.savedRecipesContainer.innerHTML = `
           <div class="text-center py-14 px-4 space-y-3">
-            <div class="text-4xl">📖</div>
-            <h3 class="font-editorial text-2xl font-bold text-charcoal">Your Cookbook is Empty</h3>
-            <p class="text-sm text-muted max-w-xs mx-auto leading-relaxed">
-              Explore countries around the globe and tap <strong>Save Recipe</strong> on dishes you want to cook later.
+            <div class="text-6xl">📖</div>
+            <h3 class="font-display text-3xl text-ink">No Stickers Yet!</h3>
+            <p class="text-base text-ink/75 max-w-xs mx-auto leading-relaxed">
+              Spin the globe and hit <strong>Stick It in My Cookbook</strong> on anything that makes your tummy rumble.
             </p>
           </div>
         `;
         return;
       }
 
-      els.savedRecipesContainer.innerHTML = state.savedRecipes.map(item => `
-        <div class="bg-white border border-sand rounded-2xl p-3.5 shadow-2xs hover:border-terracotta/50 transition-all flex items-center justify-between gap-3">
+      const fallbackThumb = 'https://placehold.co/96x96/FFE3EC/1E1633?text=Yum';
+      els.savedRecipesContainer.innerHTML = state.savedRecipes.map((item, i) => `
+        <div class="toon ${i % 2 ? 'wobbly-alt tilt-rs' : 'wobbly tilt-ls'} bg-fluff p-3 flex items-center justify-between gap-3">
           <button
             type="button"
-            data-load-area="${item.area}"
-            data-load-meal="${item.idMeal}"
+            data-load-area="${escapeHtml(item.area)}"
+            data-load-meal="${escapeHtml(item.idMeal)}"
             class="load-saved-btn text-left flex items-center gap-3 flex-1 cursor-pointer group min-w-0"
           >
             <img
-              src="${item.thumb || 'https://placehold.co/96x96/F3ECE1/665E57?text=Dish'}"
-              onerror="this.onerror=null;this.src='https://placehold.co/96x96/F3ECE1/665E57?text=Dish';"
-              alt="${item.recipeTitle}"
-              class="w-14 h-14 rounded-xl object-cover shrink-0 border border-sand"
+              src="${escapeHtml(item.thumb || fallbackThumb)}"
+              onerror="this.onerror=null;this.src='${fallbackThumb}';"
+              alt=""
+              class="w-16 h-16 object-cover shrink-0 border-[3px] border-ink rounded-full"
             />
-            <div class="space-y-0.5 min-w-0">
+            <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="text-base">${item.flag}</span>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta truncate">${item.countryName}</span>
+                <span class="text-lg">${escapeHtml(item.flag)}</span>
+                <span class="stamp text-[10px] text-ketchup truncate">${escapeHtml(item.countryName)}</span>
               </div>
-              <h4 class="font-editorial text-lg font-bold text-charcoal group-hover:text-terracotta transition-colors leading-snug truncate">
-                ${item.recipeTitle}
-              </h4>
-              <p class="text-xs text-muted truncate">${item.category || 'Traditional Dish'}</p>
+              <h4 class="font-display text-xl text-ink group-hover:text-slushie transition-colors leading-tight truncate">${escapeHtml(item.recipeTitle)}</h4>
+              <p class="text-sm text-ink/70 truncate">${escapeHtml(item.category || 'Traditional Dish')}</p>
             </div>
           </button>
 
           <button
             type="button"
-            data-remove-meal="${item.idMeal}"
-            class="remove-saved-btn p-2 rounded-xl text-muted hover:text-terracotta hover:bg-cream transition-colors shrink-0"
-            title="Remove from Cookbook"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-            </svg>
-          </button>
+            data-remove-meal="${escapeHtml(item.idMeal)}"
+            class="remove-saved-btn w-11 h-11 grid place-items-center rounded-full border-2 border-ink bg-bubblegum hover:bg-ketchup hover:text-white text-lg shrink-0"
+            title="Peel off this sticker"
+            aria-label="Remove ${escapeHtml(item.recipeTitle)} from cookbook"
+          >🗑️</button>
         </div>
       `).join('');
     }
@@ -1892,24 +2039,18 @@
         : state.countries.filter(c => c.region === requestedRegion);
 
       if (matchingCountries.length === 0) {
-        showToast(`No countries available in ${requestedRegion} right now`, '🧭');
+        showToast(`Nobody's cooking in ${requestedRegion} right now!`, '🧭');
         return;
       }
 
       state.selectedRegion = requestedRegion;
 
-      document.querySelectorAll('.region-pill').forEach(pill => {
-        if (pill.dataset.region === state.selectedRegion) {
-          pill.className = 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-charcoal text-parchment shadow-sm';
-        } else {
-          pill.className = 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand';
-        }
-      });
+      setRegionPills();
 
       if (state.selectedRegion !== 'All' && state.currentCountry?.region !== state.selectedRegion) {
         shuffleNewCountry();
       } else {
-        showToast(`Filtering by ${state.selectedRegion === 'All' ? 'All Regions' : state.selectedRegion}`, '🧭');
+        showToast(`Next spin lands in ${state.selectedRegion === 'All' ? 'anywhere on Earth' : state.selectedRegion}!`, '🧭');
       }
     });
 
@@ -1936,6 +2077,7 @@
       } else {
         state.checkedIngredients.add(idx);
       }
+      state.lastToggledIngredient = idx;
       renderIngredientsList(state.currentMealDetail);
     });
 
@@ -1959,7 +2101,7 @@
       state.completedSteps.clear();
       renderIngredientsList(state.currentMealDetail);
       renderInstructionsList(state.currentMealDetail);
-      showToast('Checklist and steps reset', '↺');
+      showToast('Fresh start! Everything un-checked.', '🧽');
     });
 
     // Bookmark toggle & Cookbook drawer controls
