@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas & Apron — Global Culinary Discovery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF6F0',
+            cream: '#F3ECE1',
+            sand: '#E6DCCD',
+            terracotta: '#C24D2C',
+            terracottaDark: '#9E3A1E',
+            saffron: '#D9822B',
+            olive: '#4A5D4E',
+            charcoal: '#231F20',
+            muted: '#665E57',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #231F20;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    @keyframes compassSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(200deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-compass {
+      animation: compassSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.4s ease-out forwards;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3ECE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4C7B4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C24D2C;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta selection:text-white">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-parchment/95 backdrop-blur-md border-b border-sand">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-terracotta text-parchment flex items-center justify-center shadow-sm">
+          <svg id="brand-compass" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </div>
+      <!-- Right Controls: Live API Status Pill + Diagnostic Logs Toggle + Saved Cookbook Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="api-status-pill"
+          type="button"
+          title="Click to toggle Diagnostic Connection Logs"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/20 hover:brightness-95 transition-all cursor-pointer active:scale-95"
+        >
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-olive animate-pulse"></span>
+          <span id="api-status-text">Connecting...</span>
+          <span class="ml-1 px-1.5 py-0.5 rounded-full bg-charcoal/10 text-[10px] font-mono uppercase tracking-wider">Logs</span>
+        </button>
+
+        <button id="open-cookbook-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-cream hover:bg-sand text-charcoal border border-sand transition-all text-sm font-semibold shadow-sm active:scale-95">
+          <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Cookbook</span>
+          <span id="saved-count-badge" class="ml-0.5 px-2 py-0.5 text-xs rounded-full bg-terracotta text-white font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toggleable Diagnostic Log Drawer / Console Panel -->
+  <section id="diagnostic-panel" class="hidden border-b border-sand bg-charcoal text-parchment shadow-inner">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-terracotta/20 text-terracotta font-mono text-xs font-bold">&gt;_</span>
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold tracking-wide uppercase text-parchment">Connection &amp; API Diagnostic Logs</h2>
+            <p id="diagnostic-summary" class="text-[11px] text-parchment/60 font-mono">Monitoring lifecycle milestones, fetch timeouts (6.0s max), and fallback transitions</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="retry-live-api-btn" type="button" class="px-3 py-1.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer">
+            Retry Live API
+          </button>
+          <button id="copy-logs-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-parchment text-xs font-semibold transition-all active:scale-95 cursor-pointer">
+            Copy Logs
+          </button>
+          <button id="clear-logs-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-parchment/75 text-xs font-medium transition-all cursor-pointer">
+            Clear
+          </button>
+          <button id="close-diagnostic-btn" type="button" class="p-1.5 rounded-xl hover:bg-white/10 text-parchment/75 hover:text-white transition-colors cursor-pointer" aria-label="Close Logs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="diagnostic-log-entries" class="max-h-56 overflow-y-auto font-mono text-xs space-y-1.5 pr-1">
+        <!-- Structured log entries injected here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+
+    <!-- Control Bar: Region Filter & Primary Shuffle Buttons -->
+    <section class="bg-cream/80 border border-sand rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Region Filter Pills -->
+        <div class="space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-muted block">Filter Expedition Region</span>
+          <div id="region-filters" class="flex flex-wrap gap-1.5 sm:gap-2">
+            <button data-region="All" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-charcoal text-parchment shadow-sm">All Regions</button>
+            <button data-region="Asia" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Asia</button>
+            <button data-region="Europe" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Europe</button>
+            <button data-region="Africa" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Africa</button>
+            <button data-region="Americas" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Americas</button>
+            <button data-region="Oceania" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand">Oceania</button>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 lg:pt-0">
+          <button id="shuffle-country-btn" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer">
+            <svg id="globe-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span>New Country</span>
+          </button>
+
+          <button id="new-recipe-btn" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-parchment hover:bg-sand text-charcoal border-2 border-charcoal/15 font-semibold text-sm sm:text-base shadow-sm transition-all active:scale-95 cursor-pointer">
+            <svg id="dish-refresh-icon" class="w-5 h-5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            <span>New Recipe <span class="text-muted font-normal">(Same Country)</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Country & Culinary Context Banner -->
+    <section id="country-context-card" class="bg-parchment border border-sand rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      <div class="absolute -right-8 -top-10 text-[130px] opacity-[0.06] pointer-events-none select-none" id="bg-flag-watermark">🌍</div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="country-flag" class="text-4xl sm:text-5xl leading-none drop-shadow-sm" role="img" aria-label="Country Flag">🇯🇵</span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="country-region-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-olive/15 text-olive">Asia</span>
+                <span id="country-capital" class="text-xs font-medium text-muted">Capital: Tokyo</span>
+              </div>
+              <h1 id="country-name" class="font-editorial text-3xl sm:text-5xl font-bold text-charcoal tracking-tight mt-0.5">Japan</h1>
+            </div>
+          </div>
+          <p id="country-culinary-note" class="text-sm sm:text-base text-muted leading-relaxed">
+            Defined by seasonality (shun), umami-rich dashi broths, delicate fermentation, and harmony between visual presentation and pure, unadorned ingredients.
+          </p>
+        </div>
+
+        <!-- Signature Pantry / Spices -->
+        <div class="bg-cream rounded-2xl p-4 sm:p-5 border border-sand md:min-w-[270px] md:max-w-xs shrink-0">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-terracotta block mb-2.5">Signature Pantry &amp; Aromatics</span>
+          <div id="country-spices" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Recipe Card -->
+    <article id="recipe-card-container" class="bg-white border border-sand rounded-3xl shadow-md overflow-hidden animate-card relative">
+
+      <!-- Skeleton Loading Overlay -->
+      <div id="recipe-skeleton-overlay" class="hidden p-6 sm:p-10 space-y-8 animate-pulse bg-white">
+        <div class="flex flex-col md:flex-row gap-6 justify-between">
+          <div class="space-y-4 flex-1">
+            <div class="flex gap-2">
+              <div class="h-6 w-28 bg-sand/70 rounded-full"></div>
+              <div class="h-6 w-24 bg-sand/70 rounded-full"></div>
+            </div>
+            <div class="h-12 w-3/4 bg-sand/80 rounded-2xl"></div>
+            <div class="h-6 w-1/2 bg-sand/60 rounded-xl"></div>
+            <div class="h-20 w-full bg-cream rounded-2xl"></div>
+          </div>
+          <div class="w-full md:w-64 h-48 bg-sand/70 rounded-2xl shrink-0"></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-sand">
+          <div class="h-16 bg-parchment rounded-2xl"></div>
+          <div class="h-16 bg-parchment rounded-2xl"></div>
+          <div class="h-16 bg-parchment rounded-2xl"></div>
+          <div class="h-16 bg-parchment rounded-2xl"></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="h-8 w-40 bg-sand/70 rounded-xl"></div>
+            <div class="h-12 bg-parchment rounded-2xl"></div>
+            <div class="h-12 bg-parchment rounded-2xl"></div>
+            <div class="h-12 bg-parchment rounded-2xl"></div>
+            <div class="h-12 bg-parchment rounded-2xl"></div>
+          </div>
+          <div class="lg:col-span-7 space-y-4">
+            <div class="h-8 w-48 bg-sand/70 rounded-xl"></div>
+            <div class="h-20 bg-parchment rounded-2xl"></div>
+            <div class="h-20 bg-parchment rounded-2xl"></div>
+            <div class="h-20 bg-parchment rounded-2xl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loaded Recipe Content Wrapper -->
+      <div id="recipe-loaded-content">
+        <!-- Recipe Top Header -->
+        <div class="p-6 sm:p-10 border-b border-sand bg-gradient-to-b from-cream/50 to-white">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+            <div class="space-y-3 max-w-3xl flex-1">
+              <!-- Tags & Dish Counter -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="recipe-index-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-charcoal text-parchment">Recipe 1 of 1</span>
+                <span id="recipe-category-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-saffron/15 text-saffron">Main Course</span>
+                <span id="recipe-dietary-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-olive/15 text-olive">Traditional</span>
+              </div>
+
+              <!-- Dish Title & Local/Area Subtitle -->
+              <div>
+                <h2 id="recipe-title" class="font-editorial text-3xl sm:text-5xl font-bold text-charcoal leading-tight">
+                  Loading Dish...
+                </h2>
+                <p id="recipe-native-name" class="font-editorial italic text-xl sm:text-2xl text-terracotta mt-0.5">
+                  Authentic Regional Specialty
+                </p>
+              </div>
+
+              <!-- Cultural Story / Tags Summary -->
+              <p id="recipe-description" class="text-sm sm:text-base text-muted leading-relaxed pt-1">
+                Fetching authentic culinary details from around the world...
+              </p>
+
+              <!-- Action Buttons: Save Recipe + Optional YouTube Video Tutorial -->
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button id="bookmark-recipe-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl border-2 border-sand hover:border-terracotta bg-parchment hover:bg-cream text-charcoal font-semibold text-sm transition-all active:scale-95 cursor-pointer">
+                  <svg id="bookmark-icon" class="w-5 h-5 text-terracotta transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                  </svg>
+                  <span id="bookmark-btn-text">Save Recipe</span>
+                </button>
+
+                <a id="youtube-tutorial-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-cream hover:bg-sand text-charcoal border border-sand font-semibold text-sm transition-all active:scale-95">
+                  <svg class="w-5 h-5 text-terracotta" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                  <span>Watch Video Guide</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Dish Photography Thumbnail -->
+            <div id="recipe-image-wrapper" class="w-full lg:w-72 xl:w-80 shrink-0">
+              <div class="relative rounded-2xl overflow-hidden border border-sand shadow-sm bg-cream aspect-[4/3]">
+                <img
+                  id="recipe-thumb"
+                  src="https://placehold.co/640x480/F3ECE1/665E57?text=Atlas+%26+Apron"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x480/F3ECE1/665E57?text=Traditional+Dish';"
+                  alt="Dish photograph"
+                  class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Stats Bar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-sand">
+            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80">
+              <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Est. Prep</span>
+              <span id="stat-prep" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">15 mins</span>
+            </div>
+            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80">
+              <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Est. Cook</span>
+              <span id="stat-cook" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">25 mins</span>
+            </div>
+            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80">
+              <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Complexity</span>
+              <span id="stat-difficulty" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">Medium</span>
+            </div>
+            <div class="bg-parchment/80 rounded-2xl p-3.5 border border-sand/80 flex items-center justify-between">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider font-bold text-muted block">Servings</span>
+                <span id="stat-servings" class="text-base sm:text-lg font-bold text-charcoal mt-0.5 block">4 servings</span>
+              </div>
+              <!-- Scaler Toggle -->
+              <div class="inline-flex rounded-xl bg-cream p-1 border border-sand" role="group" aria-label="Serving Multiplier">
+                <button id="scale-1x-btn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-terracotta text-white transition-all">1x</button>
+                <button id="scale-2x-btn" class="px-2.5 py-1 rounded-lg text-xs font-bold text-charcoal hover:bg-sand/60 transition-all">2x</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Recipe Body: Ingredients & Steps -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-sand">
+          
+          <!-- Left Column: Interactive Ingredients Checklist -->
+          <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-parchment/30 space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <h3 class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal">Ingredients</h3>
+                  <span id="ingredient-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta">0 items</span>
+                </div>
+                <p class="text-xs text-muted mt-0.5">Tap items to check off your mise en place</p>
+              </div>
+              <span id="ingredient-progress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cream border border-sand text-muted shrink-0">0 / 0</span>
+            </div>
+
+            <ul id="ingredients-list" class="space-y-2.5">
+              <!-- Dynamically populated checklist items -->
+            </ul>
+          </div>
+
+          <!-- Right Column: Step-by-Step Instructions & Chef's Tip -->
+          <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-8">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal">Preparation Steps</h3>
+                  <p class="text-xs text-muted mt-0.5">Click any step to mark it complete as you cook</p>
+                </div>
+                <button id="reset-progress-btn" class="text-xs font-semibold text-terracotta hover:underline">Reset checks</button>
+              </div>
+
+              <ol id="instructions-list" class="space-y-4">
+                <!-- Dynamically populated step cards -->
+              </ol>
+            </div>
+
+            <!-- Chef's Tip / Authentic Serving Suggestion -->
+            <div class="bg-cream border-l-4 border-terracotta rounded-r-2xl p-5 sm:p-6 space-y-1.5">
+              <div class="flex items-center gap-2 text-terracotta font-bold text-xs uppercase tracking-widest">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                <span>Culinary Dispatch Note</span>
+              </div>
+              <p id="recipe-chefs-tip" class="text-sm sm:text-base text-charcoal/90 leading-relaxed">
+                Read through all steps before heating your pan and organize your measured aromatics within easy reach.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-sand bg-cream/60 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <p><strong>Atlas &amp; Apron</strong> — Powered live by TheMealDB Open Culinary Archive.</p>
+      <p id="footer-stats">Exploring Asia, Europe, Africa, Americas &amp; Oceania</p>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Saved Cookbook Drawer -->
+  <div id="cookbook-backdrop" class="fixed inset-0 bg-charcoal/40 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cookbook-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-parchment border-l border-sand shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-6 border-b border-sand flex items-center justify-between bg-cream">
+      <div>
+        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal">Saved Cookbook</h2>
+        <p class="text-xs text-muted mt-0.5">Your bookmarked global discoveries</p>
+      </div>
+      <button id="close-cookbook-btn" class="p-2 rounded-full hover:bg-sand text-charcoal transition-colors" aria-label="Close Cookbook">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="saved-recipes-container" class="flex-1 overflow-y-auto p-6 space-y-3">
+      <!-- Saved items populated via JS -->
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-parchment px-5 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    <span id="toast-icon">✨</span>
+    <span id="toast-message">Recipe saved to your Cookbook</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // THEMEALDB PUBLIC API CONFIGURATION & COUNTRY METADATA DICTIONARY
+    // =========================================================================
+    const MEALDB_BASE = 'https://www.themealdb.com/api/json/v1/1';
+    const FETCH_TIMEOUT_MS = 6000;
+    const SLOW_CONNECTION_THRESHOLD_MS = 2500;
+    const STORAGE_KEY = 'atlas_apron_saved_recipes_v2';
+    const SESSION_CACHE_KEY = 'atlas_apron_mealdb_cache_v3';
+
+    // Maps TheMealDB `strArea` demonyms to rich country metadata, flags, and regions
+    // Keys must match `strArea` with spaces replaced by underscores (see buildCountryFromArea).
+    // Regions must match the filter buttons: Asia, Europe, Africa, Americas, Oceania.
+    const AREA_METADATA = {
+      Algerian: {
+        name: "Algeria", flag: "🇩🇿", region: "Africa", capital: "Algiers",
+        note: "Berber, Arab, Ottoman and French influences meet in hand-rolled couscous, slow-simmered chorba soups and rich lamb tajines.",
+        spices: ["Ras el Hanout", "Cumin", "Coriander", "Caraway", "Harissa", "Cinnamon"]
+      },
+      American: {
+        name: "United States", flag: "🇺🇸", region: "Americas", capital: "Washington, D.C.",
+        note: "A melting-pot cuisine spanning smoky Southern barbecue, New England chowders, Tex-Mex and immigrant-built comfort classics.",
+        spices: ["Smoked Paprika", "Black Pepper", "Garlic Powder", "Cayenne", "Brown Sugar", "Mustard"]
+      },
+      Argentinian: {
+        name: "Argentina", flag: "🇦🇷", region: "Americas", capital: "Buenos Aires",
+        note: "A wood-fired asado culture built on grass-fed beef, bright chimichurri, baked empanadas and dulce de leche desserts.",
+        spices: ["Oregano", "Parsley", "Chili Flakes", "Garlic", "Smoked Paprika", "Bay Leaf"]
+      },
+      Australian: {
+        name: "Australia", flag: "🇦🇺", region: "Oceania", capital: "Canberra",
+        note: "Barbecue-loving, multicultural cooking shaped by fresh seafood, meat pies, pavlova and native bush ingredients.",
+        spices: ["Lemon Myrtle", "Wattleseed", "Pepperberry", "Rosemary", "Garlic", "Sea Salt"]
+      },
+      British: {
+        name: "United Kingdom", flag: "🇬🇧", region: "Europe", capital: "London",
+        note: "Hearty roasts, savoury pies, puddings and the Sunday lunch tradition, enriched by centuries of global spice trade.",
+        spices: ["Mustard", "Thyme", "Sage", "Nutmeg", "Worcestershire", "Black Pepper"]
+      },
+      Canadian: {
+        name: "Canada", flag: "🇨🇦", region: "Americas", capital: "Ottawa",
+        note: "Maple-sweetened, French- and Indigenous-influenced fare from Québécois poutine and tourtière to Atlantic seafood.",
+        spices: ["Maple Syrup", "Savory", "Cloves", "Allspice", "Mustard", "Black Pepper"]
+      },
+      Chinese: {
+        name: "China", flag: "🇨🇳", region: "Asia", capital: "Beijing",
+        note: "Eight great regional traditions balancing wok hei, fermented sauces and the harmony of sweet, sour, salty, bitter and spicy.",
+        spices: ["Star Anise", "Sichuan Pepper", "Ginger", "Five-Spice", "Soy Sauce", "Scallion"]
+      },
+      Croatian: {
+        name: "Croatia", flag: "🇭🇷", region: "Europe", capital: "Zagreb",
+        note: "Adriatic grilled fish and olive oil on the coast meet paprika-rich stews and slow-baked peka dishes inland.",
+        spices: ["Rosemary", "Bay Leaf", "Paprika", "Garlic", "Parsley", "Olive Oil"]
+      },
+      Dutch: {
+        name: "Netherlands", flag: "🇳🇱", region: "Europe", capital: "Amsterdam",
+        note: "Simple, warming stamppot mashes, pea soup and pancakes, with spice-trade heritage in speculaas and Indonesian rijsttafel.",
+        spices: ["Nutmeg", "Cinnamon", "Cloves", "Mustard", "Caraway", "Speculaas Spice"]
+      },
+      Egyptian: {
+        name: "Egypt", flag: "🇪🇬", region: "Africa", capital: "Cairo",
+        note: "Ancient, legume-centred cooking: koshari, ful medames and crisp ta'ameya, finished with garlic, lemon and dukkah.",
+        spices: ["Cumin", "Coriander", "Dukkah", "Garlic", "Allspice", "Dried Mint"]
+      },
+      Filipino: {
+        name: "Philippines", flag: "🇵🇭", region: "Asia", capital: "Manila",
+        note: "Bold sour-salty-sweet flavours from vinegar-braised adobo, tamarind sinigang and festive lechón, shaped by Malay, Spanish and Chinese roots.",
+        spices: ["Garlic", "Bay Leaf", "Black Peppercorn", "Cane Vinegar", "Calamansi", "Annatto"]
+      },
+      French: {
+        name: "France", flag: "🇫🇷", region: "Europe", capital: "Paris",
+        note: "The foundation of classical technique: mother sauces, butter-rich pastry and deeply regional terroir-driven cooking.",
+        spices: ["Herbes de Provence", "Tarragon", "Thyme", "Shallot", "Dijon Mustard", "Nutmeg"]
+      },
+      Greek: {
+        name: "Greece", flag: "🇬🇷", region: "Europe", capital: "Athens",
+        note: "Sun-drenched Mediterranean cooking built on olive oil, lemon, wild herbs, feta and slow-baked casseroles like moussaka.",
+        spices: ["Oregano", "Dill", "Mint", "Cinnamon", "Lemon Zest", "Olive Oil"]
+      },
+      Indian: {
+        name: "India", flag: "🇮🇳", region: "Asia", capital: "New Delhi",
+        note: "Layered spice blending and tempering (tadka) across vastly different regional kitchens, from tandoori north to coconut south.",
+        spices: ["Garam Masala", "Turmeric", "Cumin", "Cardamom", "Mustard Seed", "Fenugreek"]
+      },
+      Irish: {
+        name: "Ireland", flag: "🇮🇪", region: "Europe", capital: "Dublin",
+        note: "Pasture-raised dairy, lamb and potatoes star in stews, colcannon and soda bread with a rich farmhouse tradition.",
+        spices: ["Thyme", "Parsley", "Chives", "Bay Leaf", "Black Pepper", "Caraway"]
+      },
+      Italian: {
+        name: "Italy", flag: "🇮🇹", region: "Europe", capital: "Rome",
+        note: "Ingredient-first regional cooking: fresh and dried pastas, slow ragùs, risotto and the art of doing more with less.",
+        spices: ["Basil", "Oregano", "Garlic", "Rosemary", "Chili Flakes", "Parmigiano"]
+      },
+      Jamaican: {
+        name: "Jamaica", flag: "🇯🇲", region: "Americas", capital: "Kingston",
+        note: "Fiery jerk smoke, curries and rice and peas, blending West African, Indian, Chinese and Taíno influences.",
+        spices: ["Allspice", "Scotch Bonnet", "Thyme", "Ginger", "Nutmeg", "Scallion"]
+      },
+      Japanese: {
+        name: "Japan", flag: "🇯🇵", region: "Asia", capital: "Tokyo",
+        note: "Seasonality, umami-rich dashi and meticulous technique define everything from washoku home cooking to comforting curry rice.",
+        spices: ["Dashi", "Miso", "Shichimi Togarashi", "Ginger", "Mirin", "Sansho"]
+      },
+      Kenyan: {
+        name: "Kenya", flag: "🇰🇪", region: "Africa", capital: "Nairobi",
+        note: "Hearty staples like ugali, sukuma wiki and nyama choma, with Swahili-coast pilau carrying Indian Ocean spice.",
+        spices: ["Pilau Masala", "Cumin", "Cardamom", "Cloves", "Ginger", "Coriander"]
+      },
+      Malaysian: {
+        name: "Malaysia", flag: "🇲🇾", region: "Asia", capital: "Kuala Lumpur",
+        note: "Malay, Chinese, Indian and Peranakan kitchens meet in nasi lemak, laksa and slow-cooked rendang.",
+        spices: ["Lemongrass", "Galangal", "Belacan", "Turmeric", "Candlenut", "Pandan"]
+      },
+      Mexican: {
+        name: "Mexico", flag: "🇲🇽", region: "Americas", capital: "Mexico City",
+        note: "UNESCO-recognised cuisine of nixtamalised corn, layered chili moles, salsas and bright citrus-cilantro freshness.",
+        spices: ["Ancho Chili", "Cumin", "Mexican Oregano", "Cilantro", "Lime", "Epazote"]
+      },
+      Moroccan: {
+        name: "Morocco", flag: "🇲🇦", region: "Africa", capital: "Rabat",
+        note: "Fragrant tagines, couscous and sweet-savoury pastillas balancing warm spice, preserved lemon and dried fruit.",
+        spices: ["Ras el Hanout", "Cumin", "Saffron", "Cinnamon", "Preserved Lemon", "Ginger"]
+      },
+      Norwegian: {
+        name: "Norway", flag: "🇳🇴", region: "Europe", capital: "Oslo",
+        note: "Cold-water seafood, cured and smoked fish, lamb-and-cabbage fårikål and cardamom-scented baking.",
+        spices: ["Dill", "Juniper", "Caraway", "Cardamom", "Black Pepper", "Allspice"]
+      },
+      Polish: {
+        name: "Poland", flag: "🇵🇱", region: "Europe", capital: "Warsaw",
+        note: "Comforting pierogi, hunter's stew bigos and fermented flavours like sauerkraut and żurek sour rye soup.",
+        spices: ["Marjoram", "Dill", "Caraway", "Allspice", "Juniper", "Bay Leaf"]
+      },
+      Portuguese: {
+        name: "Portugal", flag: "🇵🇹", region: "Europe", capital: "Lisbon",
+        note: "Seafaring cuisine of bacalhau, grilled sardines and piri-piri, plus egg-rich custard tarts.",
+        spices: ["Piri-Piri", "Paprika", "Bay Leaf", "Garlic", "Cilantro", "Cinnamon"]
+      },
+      Russian: {
+        name: "Russia", flag: "🇷🇺", region: "Europe", capital: "Moscow",
+        note: "Hearty borscht, pelmeni dumplings and blini, with sour cream, dill and preserved vegetables for long winters.",
+        spices: ["Dill", "Bay Leaf", "Black Pepper", "Caraway", "Horseradish", "Parsley"]
+      },
+      Saudi_Arabian: {
+        name: "Saudi Arabia", flag: "🇸🇦", region: "Asia", capital: "Riyadh",
+        note: "Generous rice-and-meat dishes like kabsa and mandi, fragrant with dried lime and baharat, served with cardamom coffee and dates.",
+        spices: ["Baharat", "Cardamom", "Dried Lime", "Saffron", "Cloves", "Cinnamon"]
+      },
+      Slovakian: {
+        name: "Slovakia", flag: "🇸🇰", region: "Europe", capital: "Bratislava",
+        note: "Mountain shepherd cooking: bryndzové halušky dumplings with sheep cheese, cabbage soups and paprika-laced stews.",
+        spices: ["Caraway", "Paprika", "Marjoram", "Garlic", "Dill", "Bay Leaf"]
+      },
+      Spanish: {
+        name: "Spain", flag: "🇪🇸", region: "Europe", capital: "Madrid",
+        note: "Tapas culture, saffron paella and cured meats, rooted in olive oil, smoked pimentón and regional pride.",
+        spices: ["Saffron", "Smoked Pimentón", "Garlic", "Rosemary", "Cumin", "Olive Oil"]
+      },
+      Syrian: {
+        name: "Syria", flag: "🇸🇾", region: "Asia", capital: "Damascus",
+        note: "Levantine mezze, kibbeh and Aleppo's celebrated spice markets, rich with pomegranate molasses and nuts.",
+        spices: ["Aleppo Pepper", "Seven Spice", "Sumac", "Cumin", "Pomegranate Molasses", "Allspice"]
+      },
+      Thai: {
+        name: "Thailand", flag: "🇹🇭", region: "Asia", capital: "Bangkok",
+        note: "Vibrant balance of hot, sour, salty and sweet in curries, stir-fries and salads layered with fresh aromatics.",
+        spices: ["Lemongrass", "Galangal", "Kaffir Lime", "Thai Chili", "Fish Sauce", "Thai Basil"]
+      },
+      Tunisian: {
+        name: "Tunisia", flag: "🇹🇳", region: "Africa", capital: "Tunis",
+        note: "The spiciest of the Maghreb kitchens: harissa-fired couscous, brik pastries and shakshouka.",
+        spices: ["Harissa", "Caraway", "Coriander", "Cumin", "Tabil", "Dried Mint"]
+      },
+      Turkish: {
+        name: "Turkey", flag: "🇹🇷", region: "Asia", capital: "Ankara",
+        note: "Ottoman palace heritage of kebabs, meze, stuffed vegetables, yogurt sauces and syrup-soaked pastries.",
+        spices: ["Pul Biber", "Sumac", "Cumin", "Dried Mint", "Urfa Biber", "Oregano"]
+      },
+      Ukrainian: {
+        name: "Ukraine", flag: "🇺🇦", region: "Europe", capital: "Kyiv",
+        note: "Breadbasket cooking of beet borscht, varenyky dumplings and holubtsi cabbage rolls with plenty of dill and sour cream.",
+        spices: ["Dill", "Garlic", "Bay Leaf", "Caraway", "Black Pepper", "Parsley"]
+      },
+      Uruguayan: {
+        name: "Uruguay", flag: "🇺🇾", region: "Americas", capital: "Montevideo",
+        note: "Grill-centred parrilla culture with chivito sandwiches, chimichurri and Italian-influenced pastas.",
+        spices: ["Oregano", "Parsley", "Garlic", "Chili Flakes", "Paprika", "Bay Leaf"]
+      },
+      Venezulan: { // TheMealDB's own spelling of this area
+        name: "Venezuela", flag: "🇻🇪", region: "Americas", capital: "Caracas",
+        note: "Corn-based arepas and cachapas, festive hallacas and pabellón criollo of shredded beef, black beans and plantain.",
+        spices: ["Cumin", "Annatto", "Garlic", "Cilantro", "Ají Dulce", "Oregano"]
+      },
+      Vietnamese: {
+        name: "Vietnam", flag: "🇻🇳", region: "Asia", capital: "Hanoi",
+        note: "Fresh-herb-driven cooking of aromatic phở broths, bánh mì and rice-paper rolls balanced with fish sauce and lime.",
+        spices: ["Star Anise", "Fish Sauce", "Lemongrass", "Thai Basil", "Mint", "Cinnamon"]
+      }
+    };
+    AREA_METADATA.Venezuelan = AREA_METADATA.Venezulan; // in case TheMealDB fixes the spelling
+
+    // Offline fallback dataset in case the user is offline or TheMealDB is unreachable
+    const OFFLINE_FALLBACK_COUNTRIES = [
+      {
+        area: "Japanese",
+        name: "Japan",
+        flag: "🇯🇵",
+        region: "Asia",
+        capital: "Tokyo",
+        note: AREA_METADATA.Japanese.note,
+        spices: AREA_METADATA.Japanese.spices,
+        fallbackMeals: [
+          {
+            idMeal: "fallback-jp-1",
+            strMeal: "Chicken Katsu Curry",
+            strCategory: "Chicken",
+            strArea: "Japanese",
+            strTags: "Curry,Crispy,Comfort",
+            strMealThumb: "https://placehold.co/640x480/F3ECE1/665E57?text=Chicken+Katsu+Curry",
+            strYoutube: "",
+            strInstructions: "Sauté sliced onions in a pot over medium heat for 10 minutes until golden.\r\nAdd diced carrots, potatoes, and 3 cups stock; simmer 15 minutes until tender.\r\nStir in Japanese curry roux blocks until velvety and thick.\r\nCoat flattened chicken thighs in flour, beaten egg, and panko breadcrumbs; fry at 350°F for 3–4 minutes per side until crisp.\r\nSlice cutlet and serve beside steamed short-grain rice ladled with curry sauce.",
+            ingredients: [
+              { measure: "4 pieces", item: "boneless chicken thighs" },
+              { measure: "1 cup", item: "Japanese panko breadcrumbs" },
+              { measure: "2", item: "large eggs, beaten" },
+              { measure: "1 large", item: "yellow onion, sliced" },
+              { measure: "2 medium", item: "carrots, diced" },
+              { measure: "4 blocks", item: "Japanese curry roux" },
+              { measure: "3 cups", item: "chicken or dashi stock" }
+            ]
+          },
+          {
+            idMeal: "fallback-jp-2",
+            strMeal: "Salmon Teriyaki Donburi",
+            strCategory: "Seafood",
+            strArea: "Japanese",
+            strTags: "Glazed,Quick,RiceBowl",
+            strMealThumb: "https://placehold.co/640x480/F3ECE1/665E57?text=Salmon+Teriyaki+Donburi",
+            strYoutube: "",
+            strInstructions: "Whisk soy sauce, mirin, sake, and grated ginger in a small bowl.\r\nPat salmon fillets dry, season lightly, and sear skin-side down in a lightly oiled skillet for 4 minutes.\r\nFlip salmon, pour in teriyaki glaze, and baste for 2–3 minutes until glossy and caramelized.\r\nServe over warm steamed rice topped with toasted sesame seeds and sliced scallions.",
+            ingredients: [
+              { measure: "2 fillets", item: "fresh salmon" },
+              { measure: "3 tbsp", item: "soy sauce" },
+              { measure: "3 tbsp", item: "mirin" },
+              { measure: "1 tbsp", item: "grated fresh ginger" },
+              { measure: "2 cups", item: "cooked short-grain rice" },
+              { measure: "1 tbsp", item: "toasted sesame seeds" }
+            ]
+          }
+        ]
+      },
+      {
+        area: "Moroccan",
+        name: "Morocco",
+        flag: "🇲🇦",
+        region: "Africa",
+        capital: "Rabat",
+        note: AREA_METADATA.Moroccan.note,
+        spices: AREA_METADATA.Moroccan.spices,
+        fallbackMeals: [
+          {
+            idMeal: "fallback-ma-1",
+            strMeal: "Preserved Lemon & Olive Chicken Tagine",
+            strCategory: "Chicken",
+            strArea: "Moroccan",
+            strTags: "Tagine,Citrus,Spiced",
+            strMealThumb: "https://placehold.co/640x480/F3ECE1/665E57?text=Moroccan+Chicken+Tagine",
+            strYoutube: "",
+            strInstructions: "Rub chicken thighs with ginger, turmeric, cumin, minced garlic, and salt; sear in olive oil until golden.\r\nAdd grated onion and saffron-infused chicken broth; cover and simmer gently for 25 minutes.\r\nScatter green olives and sliced preserved lemon peel over top and simmer uncovered 8 minutes until sauce thickens.\r\nGarnish with fresh cilantro and serve with warm bread or couscous.",
+            ingredients: [
+              { measure: "2 lbs", item: "bone-in chicken thighs" },
+              { measure: "1 large", item: "yellow onion, grated" },
+              { measure: "1.5 tsp", item: "ground ginger" },
+              { measure: "1 tsp", item: "ground turmeric" },
+              { measure: "0.75 cup", item: "pitted green olives" },
+              { measure: "1 whole", item: "preserved lemon, rind sliced" },
+              { measure: "1 cup", item: "chicken broth" }
+            ]
+          }
+        ]
+      },
+      {
+        area: "Italian",
+        name: "Italy",
+        flag: "🇮🇹",
+        region: "Europe",
+        capital: "Rome",
+        note: AREA_METADATA.Italian.note,
+        spices: AREA_METADATA.Italian.spices,
+        fallbackMeals: [
+          {
+            idMeal: "fallback-it-1",
+            strMeal: "Spaghetti alla Carbonara",
+            strCategory: "Pasta",
+            strArea: "Italian",
+            strTags: "Pasta,Roman,Classic",
+            strMealThumb: "https://placehold.co/640x480/F3ECE1/665E57?text=Spaghetti+alla+Carbonara",
+            strYoutube: "",
+            strInstructions: "Bring a large pot of salted water to a boil and cook spaghetti until al dente.\r\nMeanwhile, crisp diced guanciale or pancetta in a skillet over medium heat until golden; remove from heat.\r\nWhisk egg yolks, finely grated Pecorino Romano, and freshly cracked black pepper in a bowl.\r\nToss hot pasta with the guanciale and a splash of pasta water, then stir in the cheese-egg emulsion off-heat until silky.",
+            ingredients: [
+              { measure: "400g", item: "spaghetti" },
+              { measure: "150g", item: "guanciale or pancetta, diced" },
+              { measure: "4", item: "large egg yolks" },
+              { measure: "1 cup", item: "finely grated Pecorino Romano" },
+              { measure: "2 tsp", item: "coarsely cracked black pepper" }
+            ]
+          }
+        ]
+      },
+      {
+        area: "Mexican",
+        name: "Mexico",
+        flag: "🇲🇽",
+        region: "Americas",
+        capital: "Mexico City",
+        note: AREA_METADATA.Mexican.note,
+        spices: AREA_METADATA.Mexican.spices,
+        fallbackMeals: [
+          {
+            idMeal: "fallback-mx-1",
+            strMeal: "Charred Tomatillo Chicken Enchiladas Verdes",
+            strCategory: "Chicken",
+            strArea: "Mexican",
+            strTags: "SalsaVerde,Baked,Comfort",
+            strMealThumb: "https://placehold.co/640x480/F3ECE1/665E57?text=Enchiladas+Verdes",
+            strYoutube: "",
+            strInstructions: "Broil husked tomatillos, jalapeño, garlic, and quartered onion until blistered; blend with fresh cilantro and lime juice.\r\nSimmer the salsa verde in a saucepan for 8 minutes until vibrant and slightly thickened.\r\nDip warm corn tortillas in salsa, fill with shredded poached chicken, roll seam-side down, and top with remaining salsa and queso fresco.\r\nBake at 375°F for 15 minutes and finish with Mexican crema and sliced radish.",
+            ingredients: [
+              { measure: "1.5 lbs", item: "tomatillos, husked and rinsed" },
+              { measure: "3 cups", item: "shredded cooked chicken" },
+              { measure: "12", item: "corn tortillas" },
+              { measure: "1 cup", item: "fresh cilantro leaves" },
+              { measure: "1", item: "jalapeño pepper" },
+              { measure: "0.75 cup", item: "crumbled queso fresco" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE & CACHING
+    // =========================================================================
+    const APP_BOOT_TIME = performance.now();
+
+    let state = {
+      isLiveMode: true,
+      isLoading: false,
+      selectedRegion: 'All',
+      countries: [],                 // List of enriched country objects derived from TheMealDB areas
+      currentCountry: null,          // Currently selected country object
+      currentAreaMeals: [],          // Array of { idMeal, strMeal, strMealThumb } for current country
+      currentRecipeIndex: 0,
+      currentMealDetail: null,       // Normalized full recipe object
+      servingMultiplier: 1,
+      checkedIngredients: new Set(),
+      completedSteps: new Set(),
+      savedRecipes: loadSavedRecipes(),
+      areaMealsCache: {},            // { [area]: MealSummary[] }
+      mealDetailCache: {},           // { [idMeal]: NormalizedRecipe }
+      diagnosticLogs: []             // Structured connection & lifecycle logs
+    };
+
+    function hydrateSessionCache() {
+      try {
+        // Purge legacy cache keys if present so stale empty-ingredient entries never linger
+        sessionStorage.removeItem('atlas_apron_mealdb_cache_v1');
+        sessionStorage.removeItem('atlas_apron_mealdb_cache_v2');
+        const raw = sessionStorage.getItem(SESSION_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.areaMealsCache = parsed.areaMealsCache || {};
+          const rawDetails = parsed.mealDetailCache || {};
+          // Only hydrate cached recipes that have valid normalized ingredients
+          Object.keys(rawDetails).forEach((id) => {
+            if (Array.isArray(rawDetails[id]?.ingredients) && rawDetails[id].ingredients.length > 0) {
+              state.mealDetailCache[id] = rawDetails[id];
+            }
+          });
+          logEvent('info', `Session cache hydrated (${SESSION_CACHE_KEY})`, {
+            cachedAreas: Object.keys(state.areaMealsCache).length,
+            cachedRecipes: Object.keys(state.mealDetailCache).length
+          });
+        } else {
+          logEvent('info', `Session cache initialized empty (${SESSION_CACHE_KEY})`);
+        }
+      } catch (e) {
+        logEvent('warn', 'Session cache unavailable (sandboxed storage)', { error: e.message });
+      }
+    }
+
+    function persistSessionCache() {
+      try {
+        sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify({
+          areaMealsCache: state.areaMealsCache,
+          mealDetailCache: state.mealDetailCache
+        }));
+      } catch (e) {
+        // Ignore quota limits
+      }
+    }
+
+    function loadSavedRecipes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistSavedRecipes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedRecipes));
+      } catch (e) {
+        console.warn('Could not save to localStorage', e);
+      }
+      updateSavedBadge();
+    }
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const els = {
+      apiStatusPill: document.getElementById('api-status-pill'),
+      apiStatusDot: document.getElementById('api-status-dot'),
+      apiStatusText: document.getElementById('api-status-text'),
+
+      // Diagnostic Panel
+      diagnosticPanel: document.getElementById('diagnostic-panel'),
+      diagnosticSummary: document.getElementById('diagnostic-summary'),
+      diagnosticLogEntries: document.getElementById('diagnostic-log-entries'),
+      retryLiveApiBtn: document.getElementById('retry-live-api-btn'),
+      copyLogsBtn: document.getElementById('copy-logs-btn'),
+      clearLogsBtn: document.getElementById('clear-logs-btn'),
+      closeDiagnosticBtn: document.getElementById('close-diagnostic-btn'),
+
+      regionFilters: document.getElementById('region-filters'),
+      shuffleCountryBtn: document.getElementById('shuffle-country-btn'),
+      newRecipeBtn: document.getElementById('new-recipe-btn'),
+      globeIcon: document.getElementById('globe-icon'),
+      dishRefreshIcon: document.getElementById('dish-refresh-icon'),
+      brandCompass: document.getElementById('brand-compass'),
+
+      // Country Context
+      countryFlag: document.getElementById('country-flag'),
+      bgFlagWatermark: document.getElementById('bg-flag-watermark'),
+      countryRegionBadge: document.getElementById('country-region-badge'),
+      countryCapital: document.getElementById('country-capital'),
+      countryName: document.getElementById('country-name'),
+      countryCulinaryNote: document.getElementById('country-culinary-note'),
+      countrySpices: document.getElementById('country-spices'),
+
+      // Recipe Card & Skeleton
+      recipeCardContainer: document.getElementById('recipe-card-container'),
+      recipeSkeletonOverlay: document.getElementById('recipe-skeleton-overlay'),
+      recipeLoadedContent: document.getElementById('recipe-loaded-content'),
+      recipeIndexPill: document.getElementById('recipe-index-pill'),
+      recipeCategoryBadge: document.getElementById('recipe-category-badge'),
+      recipeDietaryBadge: document.getElementById('recipe-dietary-badge'),
+      recipeTitle: document.getElementById('recipe-title'),
+      recipeNativeName: document.getElementById('recipe-native-name'),
+      recipeDescription: document.getElementById('recipe-description'),
+      recipeThumb: document.getElementById('recipe-thumb'),
+      youtubeTutorialLink: document.getElementById('youtube-tutorial-link'),
+      bookmarkRecipeBtn: document.getElementById('bookmark-recipe-btn'),
+      bookmarkIcon: document.getElementById('bookmark-icon'),
+      bookmarkBtnText: document.getElementById('bookmark-btn-text'),
+
+      // Stats & Scaler
+      statPrep: document.getElementById('stat-prep'),
+      statCook: document.getElementById('stat-cook'),
+      statDifficulty: document.getElementById('stat-difficulty'),
+      statServings: document.getElementById('stat-servings'),
+      scale1xBtn: document.getElementById('scale-1x-btn'),
+      scale2xBtn: document.getElementById('scale-2x-btn'),
+
+      // Lists
+      ingredientsList: document.getElementById('ingredients-list'),
+      ingredientCountBadge: document.getElementById('ingredient-count-badge'),
+      ingredientProgress: document.getElementById('ingredient-progress'),
+      instructionsList: document.getElementById('instructions-list'),
+      resetProgressBtn: document.getElementById('reset-progress-btn'),
+      recipeChefsTip: document.getElementById('recipe-chefs-tip'),
+
+      // Cookbook Drawer & Toast
+      openCookbookBtn: document.getElementById('open-cookbook-btn'),
+      closeCookbookBtn: document.getElementById('close-cookbook-btn'),
+      cookbookBackdrop: document.getElementById('cookbook-backdrop'),
+      cookbookDrawer: document.getElementById('cookbook-drawer'),
+      savedRecipesContainer: document.getElementById('saved-recipes-container'),
+      savedCountBadge: document.getElementById('saved-count-badge'),
+      toastNotification: document.getElementById('toast-notification'),
+      toastIcon: document.getElementById('toast-icon'),
+      toastMessage: document.getElementById('toast-message'),
+    };
+
+    // =========================================================================
+    // DIAGNOSTIC LOGGER & TIMED FETCH WRAPPER
+    // =========================================================================
+    function formatTimestamp() {
+      const now = new Date();
+      return now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function logEvent(level, message, meta = null) {
+      const elapsedMs = Math.round(performance.now() - APP_BOOT_TIME);
+      const entry = {
+        timestamp: formatTimestamp(),
+        elapsedMs,
+        level,
+        message,
+        meta
+      };
+      state.diagnosticLogs.push(entry);
+
+      const prefix = `[Atlas&Apron +${elapsedMs}ms] ${message}`;
+      if (level === 'error') {
+        console.error(prefix, meta || '');
+      } else if (level === 'warn') {
+        console.warn(prefix, meta || '');
+      } else {
+        console.info(prefix, meta || '');
+      }
+
+      renderDiagnosticLogs();
+    }
+
+    function renderDiagnosticLogs() {
+      if (!els.diagnosticLogEntries) return;
+      const badgeStyles = {
+        info: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30',
+        warn: 'text-amber-300 bg-amber-500/15 border-amber-400/30',
+        error: 'text-rose-300 bg-rose-500/15 border-rose-400/30'
+      };
+
+      els.diagnosticLogEntries.innerHTML = state.diagnosticLogs.map(entry => {
+        const style = badgeStyles[entry.level] || badgeStyles.info;
+        const metaStr = entry.meta ? ` <span class="text-parchment/60">${escapeHtml(JSON.stringify(entry.meta))}</span>` : '';
+        return `
+          <div class="flex items-start gap-2 py-1 px-2 rounded-lg bg-white/[0.03] border border-white/5 leading-relaxed">
+            <span class="text-parchment/45 shrink-0">${entry.timestamp}</span>
+            <span class="text-parchment/55 shrink-0 w-16 text-right">+${entry.elapsedMs}ms</span>
+            <span class="px-1.5 py-0.2 rounded border text-[10px] font-bold uppercase shrink-0 ${style}">${entry.level}</span>
+            <div class="text-parchment/95 break-all">${escapeHtml(entry.message)}${metaStr}</div>
+          </div>
+        `;
+      }).join('');
+
+      els.diagnosticLogEntries.scrollTop = els.diagnosticLogEntries.scrollHeight;
+      if (els.diagnosticSummary) {
+        els.diagnosticSummary.textContent = `${state.diagnosticLogs.length} events recorded • Timeout: ${FETCH_TIMEOUT_MS / 1000}s • Mode: ${state.isLiveMode ? 'Live API' : 'Offline Archive'}`;
+      }
+    }
+
+    function openDiagnosticPanel(reason = null) {
+      if (!els.diagnosticPanel) return;
+      if (els.diagnosticPanel.classList.contains('hidden')) {
+        els.diagnosticPanel.classList.remove('hidden');
+        if (reason) {
+          logEvent('warn', `Diagnostic console auto-opened: ${reason}`);
+        }
+      }
+    }
+
+    function toggleDiagnosticPanel() {
+      if (!els.diagnosticPanel) return;
+      els.diagnosticPanel.classList.toggle('hidden');
+    }
+
+    async function timedFetchJson(url, label) {
+      const controller = new AbortController();
+      const startMs = performance.now();
+      logEvent('info', `FETCH START [${label}]`, { url, timeoutMs: FETCH_TIMEOUT_MS });
+
+      // Auto-open diagnostic panel if request takes > 2.5 seconds so user sees live progress
+      const slowTimer = setTimeout(() => {
+        logEvent('warn', `SLOW CONNECTION [${label}] exceeding ${SLOW_CONNECTION_THRESHOLD_MS}ms...`, { url });
+        openDiagnosticPanel(`Request "${label}" exceeded ${SLOW_CONNECTION_THRESHOLD_MS}ms`);
+      }, SLOW_CONNECTION_THRESHOLD_MS);
+
+      // Hard abort timer so fetch never hangs indefinitely
+      const abortTimer = setTimeout(() => {
+        logEvent('error', `FETCH TIMEOUT [${label}] aborting after ${FETCH_TIMEOUT_MS}ms`, { url });
+        controller.abort();
+      }, FETCH_TIMEOUT_MS);
+
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-cache',
+          signal: controller.signal
+        });
+        const headerDuration = Math.round(performance.now() - startMs);
+        logEvent('info', `HTTP HEADERS [${label}] status ${res.status}`, { durationMs: headerDuration, ok: res.ok });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} ${res.statusText || 'Error'}`);
+        }
+
+        const text = await res.text();
+        const totalDuration = Math.round(performance.now() - startMs);
+        const parsed = JSON.parse(text);
+        const itemCount = Array.isArray(parsed?.meals) ? parsed.meals.length : 0;
+
+        logEvent('info', `FETCH COMPLETE [${label}]`, {
+          durationMs: totalDuration,
+          bytes: text.length,
+          items: itemCount
+        });
+        return parsed;
+      } catch (err) {
+        const failDuration = Math.round(performance.now() - startMs);
+        const isAbort = err.name === 'AbortError';
+        const diagnosis = isAbort
+          ? `Timed out after ${FETCH_TIMEOUT_MS}ms (network blocked or unresponsive)`
+          : `${err.name}: ${err.message} (possible CORS, iframe sandbox, or offline network)`;
+
+        logEvent('error', `FETCH FAILED [${label}]`, {
+          durationMs: failDuration,
+          diagnosis
+        });
+        openDiagnosticPanel(`Failed request "${label}"`);
+        throw err;
+      } finally {
+        clearTimeout(slowTimer);
+        clearTimeout(abortTimer);
+      }
+    }
+
+    // =========================================================================
+    // THEMEALDB API CLIENT & PARSERS
+    // =========================================================================
+    function buildCountryFromArea(areaStr) {
+      const normalizedKey = areaStr.trim().replace(/\s+/g, '_');
+      const meta = AREA_METADATA[normalizedKey] || AREA_METADATA[areaStr.trim()];
+      if (meta) {
+        return {
+          area: areaStr.trim(),
+          name: meta.name,
+          flag: meta.flag,
+          region: meta.region,
+          capital: meta.capital,
+          note: meta.note,
+          spices: meta.spices
+        };
+      }
+      // Graceful fallback if TheMealDB adds a brand-new area string
+      return {
+        area: areaStr.trim(),
+        name: areaStr.trim(),
+        flag: "🌍",
+        region: "Global",
+        capital: "Regional Kitchen",
+        note: `Authentic regional dishes and traditional culinary techniques celebrating ${areaStr.trim()} heritage.`,
+        spices: ["Garlic", "Onion", "Herbs", "Sea Salt", "Black Pepper", "Olive Oil"]
+      };
+    }
+
+    function normalizeMealDBRecipe(rawMeal) {
+      // Extract strIngredient1..20 and strMeasure1..20 with strict null/whitespace handling
+      const ingredients = [];
+
+      if (Array.isArray(rawMeal.ingredients) && rawMeal.ingredients.length > 0) {
+        // Support already-normalized fallback or legacy saved structures
+        rawMeal.ingredients.forEach((entry) => {
+          const item = String(entry?.item ?? entry?.name ?? '').trim();
+          const measure = String(entry?.measure ?? entry?.rawMeasure ?? [entry?.amount, entry?.unit].filter(Boolean).join(' ') ?? '').trim();
+          if (item && item.toLowerCase() !== 'null' && item.toLowerCase() !== 'undefined') {
+            ingredients.push({ measure, item });
+          }
+        });
+      } else {
+        for (let i = 1; i <= 20; i++) {
+          const rawIng = rawMeal[`strIngredient${i}`];
+          const rawMeas = rawMeal[`strMeasure${i}`];
+          const ing = String(rawIng ?? '').trim();
+          const meas = String(rawMeas ?? '').trim();
+
+          // Include whenever ingredient name is non-empty, even if measure is blank (e.g., "Salt", "Water")
+          if (ing && ing.toLowerCase() !== 'null' && ing.toLowerCase() !== 'undefined') {
+            const cleanMeas = (meas.toLowerCase() === 'null' || meas.toLowerCase() === 'undefined') ? '' : meas;
+            ingredients.push({
+              measure: cleanMeas,
+              item: ing
+            });
+          }
+        }
+      }
+
+      // Split strInstructions into clean numbered cooking steps
+      const rawInstructions = (rawMeal.strInstructions || '').replace(/\r\n/g, '\n');
+      let steps = rawInstructions
+        .split(/\n+/)
+        .map(line => line.replace(/^(step\s*\d+[:.)\-\s]*|\d+[:.)]\s*)/i, '').trim())
+        .filter(line => line.length > 8);
+
+      // If instructions were one giant paragraph, split sensibly on sentence boundaries
+      if (steps.length <= 1 && rawInstructions.length > 140) {
+        steps = rawInstructions
+          .split(/(?<=\.)\s+(?=[A-Z])/)
+          .map(s => s.trim())
+          .filter(s => s.length > 8);
+      }
+
+      // Parse tags & estimate prep/cook/complexity from step & ingredient counts
+      const tags = rawMeal.strTags
+        ? rawMeal.strTags.split(',').map(t => t.trim()).filter(Boolean)
+        : [];
+
+      const stepCount = steps.length || 4;
+      const ingCount = ingredients.length || 6;
+      const estPrep = `${Math.max(10, Math.min(35, ingCount * 2))} mins`;
+      const estCook = `${Math.max(15, Math.min(60, stepCount * 5))} mins`;
+      const difficulty = stepCount <= 5 && ingCount <= 9 ? 'Easy' : stepCount <= 9 ? 'Medium' : 'Chef\'s Project';
+
+      const category = rawMeal.strCategory || 'Traditional Dish';
+      const dietaryBadge = ['Vegetarian', 'Vegan'].includes(category)
+        ? category
+        : tags.find(t => /vegan|vegetarian|seafood|spicy|baked|stew/i.test(t)) || `${rawMeal.strArea} Classic`;
+
+      const summaryText = tags.length > 0
+        ? `An authentic ${rawMeal.strArea} ${category.toLowerCase()} specialty noted for ${tags.slice(0, 4).join(', ').toLowerCase()} flavors—sourced directly from TheMealDB global culinary archive.`
+        : `A traditional ${rawMeal.strArea} ${category.toLowerCase()} recipe prepared with ${ingCount} classic pantry ingredients and regional aromatics.`;
+
+      return {
+        idMeal: rawMeal.idMeal,
+        title: rawMeal.strMeal,
+        nativeName: `${rawMeal.strArea} • ${category}`,
+        category,
+        dietary: dietaryBadge,
+        prepTime: estPrep,
+        cookTime: estCook,
+        servings: 4,
+        difficulty,
+        description: summaryText,
+        thumb: rawMeal.strMealThumb || 'https://placehold.co/640x480/F3ECE1/665E57?text=Atlas+%26+Apron',
+        youtube: (rawMeal.strYoutube || '').trim(),
+        ingredients,
+        steps,
+        chefsTip: `Mise en place tip: Prepare all ${ingCount} ingredients before starting Step 1 so your ${rawMeal.strArea} aromatics cook evenly without scorching.`
+      };
+    }
+
+    async function fetchAvailableAreas() {
+      const url = `${MEALDB_BASE}/list.php?a=list`;
+      const data = await timedFetchJson(url, 'List Areas');
+      if (!data.meals || !Array.isArray(data.meals)) throw new Error('Invalid area list response');
+
+      return data.meals
+        .map(m => m.strArea)
+        .filter(area => area && area.toLowerCase() !== 'unknown')
+        .map(buildCountryFromArea);
+    }
+
+    async function fetchMealsByArea(area) {
+      if (state.areaMealsCache[area] && state.areaMealsCache[area].length > 0) {
+        logEvent('info', `CACHE HIT [Area: ${area}]`, { mealsCount: state.areaMealsCache[area].length });
+        return state.areaMealsCache[area];
+      }
+
+      const url = `${MEALDB_BASE}/filter.php?a=${encodeURIComponent(area)}`;
+      const data = await timedFetchJson(url, `Filter Area: ${area}`);
+      if (!data.meals || !Array.isArray(data.meals) || data.meals.length === 0) {
+        throw new Error(`No meals found for ${area}`);
+      }
+
+      state.areaMealsCache[area] = data.meals;
+      persistSessionCache();
+      return data.meals;
+    }
+
+    async function fetchMealDetail(idMeal) {
+      const cached = state.mealDetailCache[idMeal];
+      if (cached && Array.isArray(cached.ingredients) && cached.ingredients.length > 0) {
+        logEvent('info', `CACHE HIT [Meal ID: ${idMeal}]`, { title: cached.title, ingredients: cached.ingredients.length });
+        return cached;
+      }
+
+      const url = `${MEALDB_BASE}/lookup.php?i=${encodeURIComponent(idMeal)}`;
+      const data = await timedFetchJson(url, `Lookup Meal: ${idMeal}`);
+      if (!data.meals || !data.meals[0]) {
+        throw new Error(`Meal ${idMeal} not found`);
+      }
+
+      const normalized = normalizeMealDBRecipe(data.meals[0]);
+      logEvent('info', `PARSED RECIPE [${normalized.title}]`, {
+        ingredients: normalized.ingredients.length,
+        steps: normalized.steps.length
+      });
+      state.mealDetailCache[idMeal] = normalized;
+      persistSessionCache();
+      return normalized;
+    }
+
+    // =========================================================================
+    // UI LOADING STATE & LIVE API STATUS PILL
+    // =========================================================================
+    function setLoading(loading) {
+      state.isLoading = loading;
+      els.shuffleCountryBtn.disabled = loading;
+      els.newRecipeBtn.disabled = loading;
+
+      if (loading) {
+        els.shuffleCountryBtn.classList.add('opacity-70', 'cursor-wait');
+        els.newRecipeBtn.classList.add('opacity-70', 'cursor-wait');
+        els.recipeSkeletonOverlay.classList.remove('hidden');
+        els.recipeLoadedContent.classList.add('hidden');
+      } else {
+        els.shuffleCountryBtn.classList.remove('opacity-70', 'cursor-wait');
+        els.newRecipeBtn.classList.remove('opacity-70', 'cursor-wait');
+        els.recipeSkeletonOverlay.classList.add('hidden');
+        els.recipeLoadedContent.classList.remove('hidden');
+      }
+    }
+
+    function updateApiStatusPill(status) {
+      // status: 'connecting' | 'live' | 'fallback'
+      const badgeSpan = '<span class="ml-1 px-1.5 py-0.5 rounded-full bg-charcoal/10 text-[10px] font-mono uppercase tracking-wider">Logs</span>';
+      if (status === 'live') {
+        state.isLiveMode = true;
+        els.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/20 hover:brightness-95 transition-all cursor-pointer active:scale-95';
+        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-olive';
+        els.apiStatusText.textContent = 'Live via TheMealDB';
+      } else if (status === 'connecting') {
+        els.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-saffron/15 text-saffron border border-saffron/30 hover:brightness-95 transition-all cursor-pointer active:scale-95';
+        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-saffron animate-pulse';
+        els.apiStatusText.textContent = 'Connecting...';
+      } else {
+        state.isLiveMode = false;
+        els.apiStatusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-saffron/15 text-saffron border border-saffron/30 hover:brightness-95 transition-all cursor-pointer active:scale-95';
+        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-saffron';
+        els.apiStatusText.textContent = 'Offline Archive';
+      }
+      if (!els.apiStatusPill.querySelector('.font-mono')) {
+        els.apiStatusPill.insertAdjacentHTML('beforeend', badgeSpan);
+      }
+      renderDiagnosticLogs();
+    }
+
+    // =========================================================================
+    // SMART QUANTITY SCALING FOR THEMEALDB MEASURE STRINGS (e.g., "200g", "1/2 cup")
+    // =========================================================================
+    const UNICODE_FRACTIONS = {
+      '¼': 0.25,
+      '½': 0.5,
+      '¾': 0.75,
+      '⅓': 1 / 3,
+      '⅔': 2 / 3,
+      '⅛': 0.125,
+      '⅜': 0.375,
+      '⅝': 0.625,
+      '⅞': 0.875
+    };
+
+    function scaleMeasure(meas, multiplier) {
+      const trimmed = String(meas ?? '').trim();
+      if (!trimmed || trimmed.toLowerCase() === 'null' || trimmed.toLowerCase() === 'undefined') {
+        return '';
+      }
+      if (multiplier === 1) {
+        return trimmed;
+      }
+
+      // 1. Ranges like "1-2 tbsp" or "2 - 3 cloves"
+      const rangeMatch = trimmed.match(/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)(.*)$/);
+      if (rangeMatch) {
+        const low = formatScaledNumber(Number(rangeMatch[1]) * multiplier);
+        const high = formatScaledNumber(Number(rangeMatch[2]) * multiplier);
+        return `${low}-${high}${rangeMatch[3]}`;
+      }
+
+      // 2. Mixed fractions like "1 1/2 cups"
+      const mixedMatch = trimmed.match(/^(\d+)\s+(\d+)\/(\d+)(.*)$/);
+      if (mixedMatch && Number(mixedMatch[3]) !== 0) {
+        const val = Number(mixedMatch[1]) + Number(mixedMatch[2]) / Number(mixedMatch[3]);
+        return `${formatDecimalToFraction(val * multiplier)}${mixedMatch[4]}`;
+      }
+
+      // 3. Mixed unicode fractions like "1 ½ cups" or "1½ cups"
+      const mixedUnicodeMatch = trimmed.match(/^(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞])(.*)$/);
+      if (mixedUnicodeMatch) {
+        const val = Number(mixedUnicodeMatch[1]) + UNICODE_FRACTIONS[mixedUnicodeMatch[2]];
+        return `${formatDecimalToFraction(val * multiplier)}${mixedUnicodeMatch[3]}`;
+      }
+
+      // 4. Standalone unicode fractions like "¾ cup" or "½ tsp"
+      const unicodeFracMatch = trimmed.match(/^([¼½¾⅓⅔⅛⅜⅝⅞])(.*)$/);
+      if (unicodeFracMatch) {
+        const val = UNICODE_FRACTIONS[unicodeFracMatch[1]];
+        return `${formatDecimalToFraction(val * multiplier)}${unicodeFracMatch[2]}`;
+      }
+
+      // 5. Simple ASCII fractions like "1/2 tsp" or "3/4 cup"
+      const fracMatch = trimmed.match(/^(\d+)\/(\d+)(.*)$/);
+      if (fracMatch && Number(fracMatch[2]) !== 0) {
+        const val = Number(fracMatch[1]) / Number(fracMatch[2]);
+        return `${formatDecimalToFraction(val * multiplier)}${fracMatch[3]}`;
+      }
+
+      // 6. Leading integer or decimal (with or without space before unit, e.g., "200g", "15ml", "0.5 kg")
+      const numMatch = trimmed.match(/^(\d+(?:\.\d+)?)(.*)$/);
+      if (numMatch) {
+        const scaled = Number(numMatch[1]) * multiplier;
+        if (!Number.isFinite(scaled)) return trimmed;
+        return `${formatScaledNumber(scaled)}${numMatch[2]}`;
+      }
+
+      return trimmed;
+    }
+
+    function formatScaledNumber(num) {
+      if (!Number.isFinite(num)) return '';
+      return Number.isInteger(num) ? `${num}` : num.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function formatDecimalToFraction(num) {
+      if (!Number.isFinite(num)) return '';
+      const whole = Math.floor(num);
+      const rem = Math.round((num - whole) * 100) / 100;
+      const fracMap = {
+        0.13: '⅛',
+        0.25: '¼',
+        0.33: '⅓',
+        0.38: '⅜',
+        0.5: '½',
+        0.63: '⅝',
+        0.66: '⅔',
+        0.67: '⅔',
+        0.75: '¾',
+        0.88: '⅞'
+      };
+      const fracChar = fracMap[rem] || '';
+      if (whole > 0 && fracChar) return `${whole} ${fracChar}`;
+      if (fracChar) return fracChar;
+      return formatScaledNumber(num);
+    }
+
+    function triggerSpin(element) {
+      element.classList.remove('animate-compass');
+      void element.offsetWidth;
+      element.classList.add('animate-compass');
+    }
+
+    function triggerCardEntrance() {
+      els.recipeCardContainer.classList.remove('animate-card');
+      void els.recipeCardContainer.offsetWidth;
+      els.recipeCardContainer.classList.add('animate-card');
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = '✨') {
+      els.toastMessage.textContent = message;
+      els.toastIcon.textContent = icon;
+      els.toastNotification.classList.remove('opacity-0', 'translate-y-3');
+      els.toastNotification.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toastNotification.classList.remove('opacity-100', 'translate-y-0');
+        els.toastNotification.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    function getFilteredCountries() {
+      if (state.selectedRegion === 'All') return state.countries;
+      return state.countries.filter(c => c.region === state.selectedRegion);
+    }
+
+    // =========================================================================
+    // CORE ACTIONS: SHUFFLE COUNTRY & CYCLE RECIPE (SAME COUNTRY)
+    // =========================================================================
+    async function shuffleNewCountry() {
+      if (state.isLoading) return;
+
+      const pool = getFilteredCountries();
+      if (!pool.length) return;
+
+      let candidates = pool;
+      if (state.currentCountry && pool.length > 1) {
+        candidates = pool.filter(c => c.area !== state.currentCountry.area);
+      }
+
+      const nextCountry = candidates[Math.floor(Math.random() * candidates.length)];
+      state.currentCountry = nextCountry;
+      resetChecklistAndScale();
+      logEvent('info', `Selected country: ${nextCountry.name} (${nextCountry.area})`, { region: nextCountry.region });
+
+      triggerSpin(els.globeIcon);
+      triggerSpin(els.brandCompass);
+      renderCountryContext();
+      setLoading(true);
+
+      try {
+        if (!state.isLiveMode && nextCountry.fallbackMeals) {
+          state.currentAreaMeals = nextCountry.fallbackMeals;
+          state.currentRecipeIndex = 0;
+          state.currentMealDetail = normalizeMealDBRecipe(nextCountry.fallbackMeals[0]);
+          logEvent('info', `Loaded offline recipe for ${nextCountry.name}`, { title: state.currentMealDetail.title });
+          renderRecipeOnly();
+          return;
+        }
+
+        const meals = await fetchMealsByArea(nextCountry.area);
+        state.currentAreaMeals = meals;
+        state.currentRecipeIndex = Math.floor(Math.random() * meals.length);
+
+        const chosenSummary = meals[state.currentRecipeIndex];
+        const detail = await fetchMealDetail(chosenSummary.idMeal);
+        state.currentMealDetail = detail;
+        updateApiStatusPill('live');
+        renderRecipeOnly();
+      } catch (err) {
+        logEvent('warn', 'Falling back to built-in offline culinary archive', { reason: err.message });
+        activateOfflineFallback();
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function generateNewRecipeSameCountry() {
+      if (state.isLoading || !state.currentCountry) return;
+
+      const total = state.currentAreaMeals.length;
+      if (total <= 1) {
+        showToast(`Only 1 dish available for ${state.currentCountry.name}`, state.currentCountry.flag);
+        return;
+      }
+
+      // Advance sequentially through the country's meals so every dish can be explored without repeats
+      state.currentRecipeIndex = (state.currentRecipeIndex + 1) % total;
+      resetChecklistAndScale();
+
+      triggerSpin(els.dishRefreshIcon);
+      setLoading(true);
+
+      try {
+        if (!state.isLiveMode && state.currentCountry.fallbackMeals) {
+          const rawFallback = state.currentCountry.fallbackMeals[state.currentRecipeIndex];
+          state.currentMealDetail = normalizeMealDBRecipe(rawFallback);
+          renderRecipeOnly();
+          return;
+        }
+
+        const nextSummary = state.currentAreaMeals[state.currentRecipeIndex];
+        const detail = await fetchMealDetail(nextSummary.idMeal);
+        state.currentMealDetail = detail;
+        renderRecipeOnly();
+      } catch (err) {
+        logEvent('error', 'Error fetching next recipe in country', { error: err.message });
+        showToast('Could not load next dish—please try again', '⚠️');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function activateOfflineFallback() {
+      updateApiStatusPill('fallback');
+      state.countries = OFFLINE_FALLBACK_COUNTRIES;
+      // The offline archive only covers a few regions, so clear any region filter
+      state.selectedRegion = 'All';
+      document.querySelectorAll('.region-pill').forEach(pill => {
+        pill.className = pill.dataset.region === 'All'
+          ? 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-charcoal text-parchment shadow-sm'
+          : 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand';
+      });
+      const fallbackCountry = OFFLINE_FALLBACK_COUNTRIES[0];
+      state.currentCountry = fallbackCountry;
+      state.currentAreaMeals = fallbackCountry.fallbackMeals;
+      state.currentRecipeIndex = 0;
+      state.currentMealDetail = normalizeMealDBRecipe(fallbackCountry.fallbackMeals[0]);
+      logEvent('info', 'Offline archive ready', {
+        countries: OFFLINE_FALLBACK_COUNTRIES.map(c => c.name),
+        activeDish: state.currentMealDetail.title
+      });
+      renderCountryContext();
+      renderRecipeOnly();
+      showToast('Switched to offline recipe archive', '📡');
+    }
+
+    function resetChecklistAndScale() {
+      state.servingMultiplier = 1;
+      state.checkedIngredients.clear();
+      state.completedSteps.clear();
+    }
+
+    // =========================================================================
+    // RENDERING FUNCTIONS
+    // =========================================================================
+    function renderCountryContext() {
+      const c = state.currentCountry;
+      if (!c) return;
+
+      els.countryFlag.textContent = c.flag;
+      els.bgFlagWatermark.textContent = c.flag;
+      els.countryRegionBadge.textContent = c.region;
+      els.countryCapital.textContent = `Capital: ${c.capital}`;
+      els.countryName.textContent = c.name;
+      els.countryCulinaryNote.textContent = c.note;
+
+      els.countrySpices.innerHTML = c.spices.map(spice => `
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-parchment text-charcoal border border-sand">
+          ${spice}
+        </span>
+      `).join('');
+    }
+
+    function renderRecipeOnly() {
+      const r = state.currentMealDetail;
+      if (!r) return;
+
+      triggerCardEntrance();
+
+      const totalRecipesInCountry = state.currentAreaMeals.length || 1;
+      els.recipeIndexPill.textContent = `Recipe ${state.currentRecipeIndex + 1} of ${totalRecipesInCountry}`;
+      els.recipeCategoryBadge.textContent = r.category;
+      els.recipeDietaryBadge.textContent = r.dietary;
+
+      els.recipeTitle.textContent = r.title;
+      els.recipeNativeName.textContent = r.nativeName;
+      els.recipeDescription.textContent = r.description;
+
+      // Thumbnail & YouTube link
+      els.recipeThumb.src = r.thumb;
+      els.recipeThumb.alt = r.title;
+      if (r.youtube) {
+        els.youtubeTutorialLink.href = r.youtube;
+        els.youtubeTutorialLink.classList.remove('hidden');
+      } else {
+        els.youtubeTutorialLink.classList.add('hidden');
+      }
+
+      els.statPrep.textContent = r.prepTime;
+      els.statCook.textContent = r.cookTime;
+      els.statDifficulty.textContent = r.difficulty;
+      els.statServings.textContent = `${r.servings * state.servingMultiplier} servings`;
+
+      // Update scaler buttons
+      if (state.servingMultiplier === 1) {
+        els.scale1xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-terracotta text-white transition-all';
+        els.scale2xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-charcoal hover:bg-sand/60 transition-all';
+      } else {
+        els.scale2xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-terracotta text-white transition-all';
+        els.scale1xBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-charcoal hover:bg-sand/60 transition-all';
+      }
+
+      els.recipeChefsTip.textContent = r.chefsTip;
+
+      renderIngredientsList(r);
+      renderInstructionsList(r);
+      updateBookmarkButtonState();
+    }
+
+    function renderIngredientsList(recipe) {
+      const list = Array.isArray(recipe?.ingredients) ? recipe.ingredients : [];
+      const total = list.length;
+      const checkedCount = state.checkedIngredients.size;
+      els.ingredientCountBadge.textContent = `${total} ${total === 1 ? 'item' : 'items'}`;
+      els.ingredientProgress.textContent = `${checkedCount} / ${total}`;
+
+      if (total === 0) {
+        els.ingredientsList.innerHTML = `
+          <li class="p-4 rounded-2xl border border-sand bg-white text-sm text-muted">
+            No ingredient details were listed for this entry. Try shuffling to another recipe!
+          </li>
+        `;
+        return;
+      }
+
+      els.ingredientsList.innerHTML = list.map((ing, idx) => {
+        const isChecked = state.checkedIngredients.has(idx);
+        const itemName = String(ing?.item ?? ing?.name ?? '').trim();
+        const rawMeasure = ing?.measure ?? ing?.rawMeasure ?? [ing?.amount, ing?.unit].filter(Boolean).join(' ');
+        const displayMeasure = scaleMeasure(rawMeasure, state.servingMultiplier);
+        const measureMarkup = displayMeasure
+          ? `<strong class="font-bold text-terracottaDark">${displayMeasure}</strong> `
+          : '';
+
+        return `
+          <li>
+            <button
+              type="button"
+              data-ing-idx="${idx}"
+              class="ing-toggle w-full text-left flex items-start gap-3 p-3 rounded-2xl border transition-all cursor-pointer ${
+                isChecked
+                  ? 'bg-cream/60 border-sand/60 text-muted'
+                  : 'bg-white border-sand hover:border-terracotta/50 text-charcoal shadow-2xs'
+              }"
+            >
+              <span class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+                isChecked
+                  ? 'bg-olive border-olive text-white'
+                  : 'border-charcoal/30 bg-parchment'
+              }">
+                ${isChecked ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+              </span>
+              <span class="text-sm leading-snug ${isChecked ? 'line-through opacity-70' : ''}">
+                ${measureMarkup}${itemName}
+              </span>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderInstructionsList(recipe) {
+      els.instructionsList.innerHTML = recipe.steps.map((stepText, idx) => {
+        const isDone = state.completedSteps.has(idx);
+        return `
+          <li>
+            <button
+              type="button"
+              data-step-idx="${idx}"
+              class="step-toggle w-full text-left flex items-start gap-4 p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer ${
+                isDone
+                  ? 'bg-cream/50 border-sand/70 text-muted'
+                  : 'bg-parchment/40 hover:bg-cream/50 border-sand text-charcoal'
+              }"
+            >
+              <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${
+                isDone
+                  ? 'bg-olive text-white'
+                  : 'bg-terracotta text-white shadow-xs'
+              }">
+                ${isDone ? '✓' : idx + 1}
+              </span>
+              <span class="text-sm sm:text-base leading-relaxed pt-0.5 ${isDone ? 'line-through opacity-70' : ''}">
+                ${stepText}
+              </span>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // BOOKMARKING & SAVED COOKBOOK DRAWER
+    // =========================================================================
+    function isCurrentRecipeSaved() {
+      if (!state.currentMealDetail) return false;
+      return state.savedRecipes.some(item => item.idMeal === state.currentMealDetail.idMeal);
+    }
+
+    function updateBookmarkButtonState() {
+      const saved = isCurrentRecipeSaved();
+      if (saved) {
+        els.bookmarkRecipeBtn.classList.add('border-terracotta', 'bg-terracotta/10');
+        els.bookmarkIcon.setAttribute('fill', 'currentColor');
+        els.bookmarkBtnText.textContent = 'Saved in Cookbook';
+      } else {
+        els.bookmarkRecipeBtn.classList.remove('border-terracotta', 'bg-terracotta/10');
+        els.bookmarkIcon.setAttribute('fill', 'none');
+        els.bookmarkBtnText.textContent = 'Save Recipe';
+      }
+    }
+
+    function toggleSaveCurrentRecipe() {
+      const c = state.currentCountry;
+      const r = state.currentMealDetail;
+      if (!c || !r) return;
+
+      const existingIdx = state.savedRecipes.findIndex(item => item.idMeal === r.idMeal);
+
+      if (existingIdx > -1) {
+        state.savedRecipes.splice(existingIdx, 1);
+        showToast(`Removed "${r.title}" from Cookbook`, '🗑️');
+      } else {
+        state.savedRecipes.unshift({
+          area: c.area,
+          countryName: c.name,
+          flag: c.flag,
+          region: c.region,
+          idMeal: r.idMeal,
+          recipeTitle: r.title,
+          category: r.category,
+          thumb: r.thumb
+        });
+        showToast(`Saved "${r.title}" to your Cookbook`, '🔖');
+      }
+
+      persistSavedRecipes();
+      updateBookmarkButtonState();
+      renderSavedCookbookList();
+    }
+
+    function updateSavedBadge() {
+      els.savedCountBadge.textContent = state.savedRecipes.length;
+    }
+
+    function renderSavedCookbookList() {
+      if (state.savedRecipes.length === 0) {
+        els.savedRecipesContainer.innerHTML = `
+          <div class="text-center py-14 px-4 space-y-3">
+            <div class="text-4xl">📖</div>
+            <h3 class="font-editorial text-2xl font-bold text-charcoal">Your Cookbook is Empty</h3>
+            <p class="text-sm text-muted max-w-xs mx-auto leading-relaxed">
+              Explore countries around the globe and tap <strong>Save Recipe</strong> on dishes you want to cook later.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      els.savedRecipesContainer.innerHTML = state.savedRecipes.map(item => `
+        <div class="bg-white border border-sand rounded-2xl p-3.5 shadow-2xs hover:border-terracotta/50 transition-all flex items-center justify-between gap-3">
+          <button
+            type="button"
+            data-load-area="${item.area}"
+            data-load-meal="${item.idMeal}"
+            class="load-saved-btn text-left flex items-center gap-3 flex-1 cursor-pointer group min-w-0"
+          >
+            <img
+              src="${item.thumb || 'https://placehold.co/96x96/F3ECE1/665E57?text=Dish'}"
+              onerror="this.onerror=null;this.src='https://placehold.co/96x96/F3ECE1/665E57?text=Dish';"
+              alt="${item.recipeTitle}"
+              class="w-14 h-14 rounded-xl object-cover shrink-0 border border-sand"
+            />
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">${item.flag}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta truncate">${item.countryName}</span>
+              </div>
+              <h4 class="font-editorial text-lg font-bold text-charcoal group-hover:text-terracotta transition-colors leading-snug truncate">
+                ${item.recipeTitle}
+              </h4>
+              <p class="text-xs text-muted truncate">${item.category || 'Traditional Dish'}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-remove-meal="${item.idMeal}"
+            class="remove-saved-btn p-2 rounded-xl text-muted hover:text-terracotta hover:bg-cream transition-colors shrink-0"
+            title="Remove from Cookbook"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openCookbookDrawer() {
+      renderSavedCookbookList();
+      els.cookbookBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        els.cookbookBackdrop.classList.remove('opacity-0');
+        els.cookbookDrawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCookbookDrawer() {
+      els.cookbookBackdrop.classList.add('opacity-0');
+      els.cookbookDrawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        els.cookbookBackdrop.classList.add('hidden');
+      }, 300);
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    els.apiStatusPill.addEventListener('click', toggleDiagnosticPanel);
+    els.closeDiagnosticBtn.addEventListener('click', () => els.diagnosticPanel.classList.add('hidden'));
+    els.clearLogsBtn.addEventListener('click', () => {
+      state.diagnosticLogs = [];
+      logEvent('info', 'Diagnostic log buffer cleared');
+    });
+    els.copyLogsBtn.addEventListener('click', () => {
+      const formatted = state.diagnosticLogs
+        .map(l => `[${l.timestamp}] (+${l.elapsedMs}ms) [${l.level.toUpperCase()}] ${l.message}${l.meta ? ' ' + JSON.stringify(l.meta) : ''}`)
+        .join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = formatted;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Diagnostic logs copied to clipboard', '📋');
+    });
+    els.retryLiveApiBtn.addEventListener('click', () => {
+      logEvent('info', 'Manual retry triggered by user');
+      initApp();
+    });
+
+    els.shuffleCountryBtn.addEventListener('click', shuffleNewCountry);
+    els.newRecipeBtn.addEventListener('click', generateNewRecipeSameCountry);
+
+    // Region filter pills
+    els.regionFilters.addEventListener('click', (e) => {
+      const btn = e.target.closest('.region-pill');
+      if (!btn || state.isLoading) return;
+
+      const requestedRegion = btn.dataset.region;
+      const matchingCountries = requestedRegion === 'All'
+        ? state.countries
+        : state.countries.filter(c => c.region === requestedRegion);
+
+      if (matchingCountries.length === 0) {
+        showToast(`No countries available in ${requestedRegion} right now`, '🧭');
+        return;
+      }
+
+      state.selectedRegion = requestedRegion;
+
+      document.querySelectorAll('.region-pill').forEach(pill => {
+        if (pill.dataset.region === state.selectedRegion) {
+          pill.className = 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-charcoal text-parchment shadow-sm';
+        } else {
+          pill.className = 'region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-parchment text-charcoal hover:bg-sand border border-sand';
+        }
+      });
+
+      if (state.selectedRegion !== 'All' && state.currentCountry?.region !== state.selectedRegion) {
+        shuffleNewCountry();
+      } else {
+        showToast(`Filtering by ${state.selectedRegion === 'All' ? 'All Regions' : state.selectedRegion}`, '🧭');
+      }
+    });
+
+    // Serving multiplier buttons
+    els.scale1xBtn.addEventListener('click', () => {
+      if (state.servingMultiplier === 1) return;
+      state.servingMultiplier = 1;
+      renderRecipeOnly();
+    });
+
+    els.scale2xBtn.addEventListener('click', () => {
+      if (state.servingMultiplier === 2) return;
+      state.servingMultiplier = 2;
+      renderRecipeOnly();
+    });
+
+    // Ingredient toggle delegation
+    els.ingredientsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ing-toggle');
+      if (!btn || !state.currentMealDetail) return;
+      const idx = Number(btn.dataset.ingIdx);
+      if (state.checkedIngredients.has(idx)) {
+        state.checkedIngredients.delete(idx);
+      } else {
+        state.checkedIngredients.add(idx);
+      }
+      renderIngredientsList(state.currentMealDetail);
+    });
+
+    // Step toggle delegation
+    els.instructionsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.step-toggle');
+      if (!btn || !state.currentMealDetail) return;
+      const idx = Number(btn.dataset.stepIdx);
+      if (state.completedSteps.has(idx)) {
+        state.completedSteps.delete(idx);
+      } else {
+        state.completedSteps.add(idx);
+      }
+      renderInstructionsList(state.currentMealDetail);
+    });
+
+    // Reset progress checks
+    els.resetProgressBtn.addEventListener('click', () => {
+      if (!state.currentMealDetail) return;
+      state.checkedIngredients.clear();
+      state.completedSteps.clear();
+      renderIngredientsList(state.currentMealDetail);
+      renderInstructionsList(state.currentMealDetail);
+      showToast('Checklist and steps reset', '↺');
+    });
+
+    // Bookmark toggle & Cookbook drawer controls
+    els.bookmarkRecipeBtn.addEventListener('click', toggleSaveCurrentRecipe);
+    els.openCookbookBtn.addEventListener('click', openCookbookDrawer);
+    els.closeCookbookBtn.addEventListener('click', closeCookbookDrawer);
+    els.cookbookBackdrop.addEventListener('click', closeCookbookDrawer);
+
+    // Load or remove from Saved Cookbook drawer
+    els.savedRecipesContainer.addEventListener('click', async (e) => {
+      const removeBtn = e.target.closest('.remove-saved-btn');
+      if (removeBtn) {
+        const idMeal = removeBtn.dataset.removeMeal;
+        state.savedRecipes = state.savedRecipes.filter(item => item.idMeal !== idMeal);
+        persistSavedRecipes();
+        renderSavedCookbookList();
+        updateBookmarkButtonState();
+        return;
+      }
+
+      const loadBtn = e.target.closest('.load-saved-btn');
+      if (loadBtn) {
+        const area = loadBtn.dataset.loadArea;
+        const idMeal = loadBtn.dataset.loadMeal;
+        closeCookbookDrawer();
+
+        const foundCountry = state.countries.find(c => c.area === area) || buildCountryFromArea(area);
+        state.currentCountry = foundCountry;
+        resetChecklistAndScale();
+        renderCountryContext();
+        setLoading(true);
+
+        try {
+          // Offline: serve the recipe from the built-in archive instead of the network
+          const offlineCountry = !state.isLiveMode
+            ? OFFLINE_FALLBACK_COUNTRIES.find(c => c.area === area)
+            : null;
+          if (!state.isLiveMode) {
+            const idx = offlineCountry ? offlineCountry.fallbackMeals.findIndex(m => m.idMeal === idMeal) : -1;
+            if (idx < 0) throw new Error('Recipe not available offline');
+            state.currentCountry = offlineCountry;
+            state.currentAreaMeals = offlineCountry.fallbackMeals;
+            state.currentRecipeIndex = idx;
+            state.currentMealDetail = normalizeMealDBRecipe(offlineCountry.fallbackMeals[idx]);
+            renderCountryContext();
+            renderRecipeOnly();
+            showToast(`Loaded ${offlineCountry.name} (offline)`, offlineCountry.flag);
+            return;
+          }
+
+          const meals = await fetchMealsByArea(area);
+          state.currentAreaMeals = meals;
+          const idx = meals.findIndex(m => m.idMeal === idMeal);
+          state.currentRecipeIndex = idx >= 0 ? idx : 0;
+
+          const detail = await fetchMealDetail(idMeal);
+          state.currentMealDetail = detail;
+          renderRecipeOnly();
+          showToast(`Loaded ${foundCountry.name}`, foundCountry.flag);
+        } catch (err) {
+          showToast(state.isLiveMode
+            ? 'Unable to load saved recipe right now'
+            : 'That recipe needs a live connection—tap the status pill to retry', '⚠️');
+        } finally {
+          setLoading(false);
+        }
+      }
+    });
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      logEvent('info', 'App init started', {
+        origin: window.location.origin,
+        online: navigator.onLine,
+        inIframe: window.self !== window.top
+      });
+      updateApiStatusPill('connecting');
+      hydrateSessionCache();
+      updateSavedBadge();
+      setLoading(true);
+
+      try {
+        const countries = await fetchAvailableAreas();
+        if (!countries.length) throw new Error('No areas returned');
+        state.countries = countries;
+        logEvent('info', `Loaded ${countries.length} international cuisines from TheMealDB`);
+        updateApiStatusPill('live');
+        setLoading(false);
+        await shuffleNewCountry();
+      } catch (err) {
+        logEvent('error', 'Startup connection to TheMealDB failed', { error: err.message });
+        setLoading(false);
+        activateOfflineFallback();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
