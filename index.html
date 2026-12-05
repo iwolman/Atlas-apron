@@ -633,7 +633,7 @@
         note: "Grill-centred parrilla culture with chivito sandwiches, chimichurri and Italian-influenced pastas.",
         spices: ["Oregano", "Parsley", "Garlic", "Chili Flakes", "Paprika", "Bay Leaf"]
       },
-      Venezulan: { // TheMealDB's own spelling of this area
+      Venezuelan: {
         name: "Venezuela", flag: "🇻🇪", region: "Americas", capital: "Caracas",
         note: "Corn-based arepas and cachapas, festive hallacas and pabellón criollo of shredded beef, black beans and plantain.",
         spices: ["Cumin", "Annatto", "Garlic", "Cilantro", "Ají Dulce", "Oregano"]
@@ -644,7 +644,23 @@
         spices: ["Star Anise", "Fish Sauce", "Lemongrass", "Thai Basil", "Mint", "Cinnamon"]
       }
     };
-    AREA_METADATA.Venezuelan = AREA_METADATA.Venezulan; // in case TheMealDB fixes the spelling
+    // TheMealDB tags some recipes with a country name instead of a cuisine name, and its
+    // filter endpoint only matches the tag actually stored on the recipes (e.g. "American"
+    // returns nothing, "United States" returns the American dishes). Map cuisine -> stored tag.
+    const AREA_QUERY_TAGS = {
+      American: "United States",
+      Argentinian: "Argentina",
+      Dutch: "Netherlands",
+      French: "France",
+      Indian: "India",
+      Norwegian: "Norway",
+      Slovakian: "Slovakia",
+      Venezuelan: "Venezuela"
+    };
+    // Reverse map so recipe text reads "French dessert", not "France dessert"
+    const TAG_TO_CUISINE = Object.fromEntries(
+      Object.entries(AREA_QUERY_TAGS).map(([cuisine, tag]) => [tag, cuisine])
+    );
 
     // Offline fallback dataset in case the user is offline or TheMealDB is unreachable
     const OFFLINE_FALLBACK_COUNTRIES = [
@@ -1097,7 +1113,8 @@
           region: meta.region,
           capital: meta.capital,
           note: meta.note,
-          spices: meta.spices
+          spices: meta.spices,
+          query: AREA_QUERY_TAGS[normalizedKey] || areaStr.trim()
         };
       }
       // Graceful fallback if TheMealDB adds a brand-new area string
@@ -1108,7 +1125,8 @@
         region: "Global",
         capital: "Regional Kitchen",
         note: `Authentic regional dishes and traditional culinary techniques celebrating ${areaStr.trim()} heritage.`,
-        spices: ["Garlic", "Onion", "Herbs", "Sea Salt", "Black Pepper", "Olive Oil"]
+        spices: ["Garlic", "Onion", "Herbs", "Sea Salt", "Black Pepper", "Olive Oil"],
+        query: areaStr.trim()
       };
     }
 
@@ -1144,6 +1162,8 @@
       }
 
       // Split strInstructions into clean numbered cooking steps
+      const areaLabel = TAG_TO_CUISINE[rawMeal.strArea] || rawMeal.strArea || 'Regional';
+
       const rawInstructions = (rawMeal.strInstructions || '').replace(/\r\n/g, '\n');
       let steps = rawInstructions
         .split(/\n+/)
@@ -1172,16 +1192,16 @@
       const category = rawMeal.strCategory || 'Traditional Dish';
       const dietaryBadge = ['Vegetarian', 'Vegan'].includes(category)
         ? category
-        : tags.find(t => /vegan|vegetarian|seafood|spicy|baked|stew/i.test(t)) || `${rawMeal.strArea} Classic`;
+        : tags.find(t => /vegan|vegetarian|seafood|spicy|baked|stew/i.test(t)) || `${areaLabel} Classic`;
 
       const summaryText = tags.length > 0
-        ? `An authentic ${rawMeal.strArea} ${category.toLowerCase()} specialty noted for ${tags.slice(0, 4).join(', ').toLowerCase()} flavors—sourced directly from TheMealDB global culinary archive.`
-        : `A traditional ${rawMeal.strArea} ${category.toLowerCase()} recipe prepared with ${ingCount} classic pantry ingredients and regional aromatics.`;
+        ? `An authentic ${areaLabel} ${category.toLowerCase()} specialty noted for ${tags.slice(0, 4).join(', ').toLowerCase()} flavors—sourced directly from TheMealDB global culinary archive.`
+        : `A traditional ${areaLabel} ${category.toLowerCase()} recipe prepared with ${ingCount} classic pantry ingredients and regional aromatics.`;
 
       return {
         idMeal: rawMeal.idMeal,
         title: rawMeal.strMeal,
-        nativeName: `${rawMeal.strArea} • ${category}`,
+        nativeName: `${areaLabel} • ${category}`,
         category,
         dietary: dietaryBadge,
         prepTime: estPrep,
@@ -1193,7 +1213,7 @@
         youtube: (rawMeal.strYoutube || '').trim(),
         ingredients,
         steps,
-        chefsTip: `Mise en place tip: Prepare all ${ingCount} ingredients before starting Step 1 so your ${rawMeal.strArea} aromatics cook evenly without scorching.`
+        chefsTip: `Mise en place tip: Prepare all ${ingCount} ingredients before starting Step 1 so your ${areaLabel} aromatics cook evenly without scorching.`
       };
     }
 
@@ -1202,10 +1222,9 @@
       const data = await timedFetchJson(url, 'List Areas');
       if (!data.meals || !Array.isArray(data.meals)) throw new Error('Invalid area list response');
 
-      return data.meals
-        .map(m => m.strArea)
-        .filter(area => area && area.toLowerCase() !== 'unknown')
-        .map(buildCountryFromArea);
+      // TheMealDB lists ~195 areas, but only the cuisines in AREA_METADATA have recipes,
+      // so the curated table drives the country list and this call just confirms the API is up.
+      return Object.keys(AREA_METADATA).map(key => buildCountryFromArea(key.replace(/_/g, ' ')));
     }
 
     async function fetchMealsByArea(area) {
@@ -1217,7 +1236,9 @@
       const url = `${MEALDB_BASE}/filter.php?a=${encodeURIComponent(area)}`;
       const data = await timedFetchJson(url, `Filter Area: ${area}`);
       if (!data.meals || !Array.isArray(data.meals) || data.meals.length === 0) {
-        throw new Error(`No meals found for ${area}`);
+        const emptyErr = new Error(`No meals found for ${area}`);
+        emptyErr.emptyArea = true; // not a connection problem: skip this country, stay live
+        throw emptyErr;
       }
 
       state.areaMealsCache[area] = data.meals;
@@ -1436,7 +1457,7 @@
         candidates = pool.filter(c => c.area !== state.currentCountry.area);
       }
 
-      const nextCountry = candidates[Math.floor(Math.random() * candidates.length)];
+      let nextCountry = candidates[Math.floor(Math.random() * candidates.length)];
       state.currentCountry = nextCountry;
       resetChecklistAndScale();
       logEvent('info', `Selected country: ${nextCountry.name} (${nextCountry.area})`, { region: nextCountry.region });
@@ -1456,7 +1477,24 @@
           return;
         }
 
-        const meals = await fetchMealsByArea(nextCountry.area);
+        let meals;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            meals = await fetchMealsByArea(nextCountry.query || nextCountry.area);
+            break;
+          } catch (err) {
+            if (!err.emptyArea || attempt >= 5) throw err;
+            // This cuisine has no recipes: drop it from the pool and try another country
+            logEvent('warn', `No recipes for ${nextCountry.name}; picking another country`);
+            const emptyArea = nextCountry.area;
+            state.countries = state.countries.filter(c => c.area !== emptyArea);
+            const retryPool = getFilteredCountries();
+            if (!retryPool.length) throw err;
+            nextCountry = retryPool[Math.floor(Math.random() * retryPool.length)];
+            state.currentCountry = nextCountry;
+            renderCountryContext();
+          }
+        }
         state.currentAreaMeals = meals;
         state.currentRecipeIndex = Math.floor(Math.random() * meals.length);
 
@@ -1972,7 +2010,7 @@
             return;
           }
 
-          const meals = await fetchMealsByArea(area);
+          const meals = await fetchMealsByArea(foundCountry.query || area);
           state.currentAreaMeals = meals;
           const idx = meals.findIndex(m => m.idMeal === idMeal);
           state.currentRecipeIndex = idx >= 0 ? idx : 0;
